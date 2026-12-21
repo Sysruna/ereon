@@ -48,6 +48,58 @@ services:
     security_opt:
       - no-new-privileges:true
 
+  wayve:
+    profiles: ["full"]
+    image: ghcr.io/sysruna/wayve:latest
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8791:8791"
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+  kaged:
+    profiles: ["full"]
+    image: ghcr.io/sysruna/kaged:latest
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8792:8792"
+    pids_limit: 64
+    mem_limit: 512m
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,noexec,nosuid
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+  knokup:
+    profiles: ["full"]
+    image: ghcr.io/sysruna/knokup:latest
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8793:8793"
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+  relaypad:
+    profiles: ["full"]
+    image: ghcr.io/sysruna/relaypad:latest
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8794:8794"
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
 volumes:
   safedok_data:
   leowser_data:

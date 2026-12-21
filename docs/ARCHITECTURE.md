@@ -15,8 +15,8 @@ EreOn is intentionally **thin**. It does not absorb execution loops, secret stor
 
 | Mode | Target Device | Primary Workflow | Composed Services |
 | :--- | :--- | :--- | :--- |
-| **Default Mode (Mobile WebApp)** | Phone / Narrow Viewport | Single-timeline chat, active task progress, personal Markdown docs, one-tap approval/OTP cards | `ufq-id`, `safedok`, `freerouter`, `askgate`, `fromfive`, `leowser` |
-| **Expert Mode (PC Workspace)** | Desktop / Wide Viewport | Multi-panel operations hub: team feed/inbox, handoffs, QA/analysis boards, vault admin, role/policy editors, schedules, document trees | All core services + `rolemd`, `vestmd`, `syncdok`, `agentapis`, `workdok`, `runbox`, `vroker` |
+| **Default Mode (Mobile WebApp)** | Phone / Narrow Viewport | Single-timeline chat, active task progress, personal Markdown docs, one-tap approval/OTP cards | `ufq-id`, `safedok`, `wayve`, `knokup`, `fromfive`, `leowser` |
+| **Expert Mode (PC Workspace)** | Desktop / Wide Viewport | Multi-panel operations hub: team feed/inbox, handoffs, QA/analysis boards, vault admin, role/policy editors, schedules, document trees | All core services + `rolemd`, `vestmd`, `syncdok`, `agentapis`, `relaypad`, `kaged`, `vroker` |
 
 Both modes consume the same gateway API and SSE event stream; switching modes changes layout density and panel visibility rather than duplicating backend logic.
 
@@ -32,7 +32,7 @@ Both modes consume the same gateway API and SSE event stream; switching modes ch
 ## Deployment Profiles
 
 - **`core` profile**: `ufq-id` + `safedok` + `syncdok` (minimal secure multi-agent docking & vault baseline).
-- **`full` profile**: adds `rolemd`, `vestmd`, `agentapis`, `fromfive`, `leowser`, plus upcoming staging services (`freerouter`, `askgate`, `runbox`, `workdok`) as they graduate to public releases.
+- **`full` profile**: adds `rolemd`, `vestmd`, `agentapis`, `fromfive`, `leowser`, plus `wayve`, `knokup`, `kaged`, and `relaypad`.
 
 ## Graduation Criteria (Staging → `Sysruna/*` Public)
 

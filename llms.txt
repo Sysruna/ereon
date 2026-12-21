@@ -7,7 +7,7 @@
 - **Thin shell**: Service registry, BFF gateway contract, event fan-out, and dual-mode UI only — zero duplicated domain logic
 - **Service standard**: `/.well-known/sysruna-service.json`, `X-UFQ-ID`/`X-UFQ-Session`/`X-Request-Id`/`X-AI-Generated`, `RFC 9457` errors, HTTP + MCP dual interface (`redactPreview: true` default)
 - **Public Sysruna services**: `ufq-id`, `safedok`, `rolemd`, `vestmd`, `agentapis`, `syncdok`, `fromfive`, `leowser`, `vroker`
-- **Private staging modules**: `freerouter`, `askgate`, `runbox`, `workdok`
+- **All 13 public modules wired**: `ufq-id`, `safedok`, `rolemd`, `vestmd`, `agentapis`, `syncdok`, `fromfive`, `leowser`, `vroker`, `wayve`, `kaged`, `knokup`, `relaypad`
 
 ## Quickstart
 

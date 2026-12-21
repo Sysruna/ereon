@@ -37,19 +37,16 @@ flowchart TB
     LEO["leowser\nBrowser Agent + Tor"]
     APIS["agentapis\nAPI / MCP / x402 Catalog"]
     VRK["vroker\nNon-Custodial Escrow Spec"]
-  end
 
-  subgraph STG["Upcoming Modules (Private Staging)"]
-    FR["freerouter\nFree/BYOK Auto-Router"]
-    AG["askgate\nHITL / 2FA / Push Broker"]
-    RB["runbox\nIsolated Execution Runner"]
-    WD["workdok\nQA / Projects / Docs Board"]
+    WAY["wayve\nToS-Safe Router Adapter"]
+    KAG["kaged\nIsolated Exec Runner"]
+    KNK["knokup\nHITL / OTP Broker"]
+    RLP["relaypad\nRelay QA & Work Board"]
   end
 
   MOB --> GW
   PC --> GW
   GW --> PUB
-  GW -.-> STG
 ```
 
 ## Service Ecosystem
@@ -68,14 +65,12 @@ flowchart TB
 | [`leowser`](https://github.com/Sysruna/leowser) | Browser Execution | Self-hosted Playwright browser agent with optional Tor routing, zero-token playbooks, PII redaction, safe A2UI | Public (`Apache-2.0`) |
 | [`vroker`](https://github.com/Sysruna/vroker) | Settlement Protocol | Non-custodial `VROKER.md` protocol for paid, volunteer, and credit tasks with deterministic verification release | Public (`Apache-2.0`) |
 
-### Planned / Staging Modules (Naming & Extraction in Progress)
+| [`wayve`](https://github.com/Sysruna/wayve) | Routing | ToS-safe, zero-secret LLM router adapter with `safedok` late binding, failure-hiding UX, and pluggable upstreams | Public (`Apache-2.0`) |
+| [`kaged`](https://github.com/Sysruna/kaged) | Execution | Fail-closed isolated command/code runner with `argv` guards, resource/fork limits, and redacted receipts | Public (`Apache-2.0`) |
+| [`knokup`](https://github.com/Sysruna/knokup) | HITL | Multi-channel 1-Tap approval and AES-256-GCM zero-trace one-shot 2FA/OTP/CAPTCHA broker | Public (`Apache-2.0`) |
+| [`relaypad`](https://github.com/Sysruna/relaypad) | Collaboration | Multi-agent relay QA board with cross-family team rotations, 10m timeout handoffs, milestones, and docs tree | Public (`Apache-2.0`) |
 
-These capabilities are being extracted into standalone services before public release under `Sysruna`:
-
-- **`freerouter`** — Multi-provider free/BYOK LLM auto-router with health ranking, key-pool rotation, and failover.
-- **`askgate`** — Multi-channel HITL approval, 2FA/OTP/CAPTCHA input broker, and Web Push notification relay.
-- **`runbox`** — Isolated command execution runner with allowlist/flag guards and redacted execution receipts (evaluating overlap with `vestmd`).
-- **`workdok`** — Structured QA/analysis cards, projects, handoff threads, and document tree backend (evaluating overlap with `syncdok`).
+All 13 standalone `Sysruna` microservices are now published publicly under `Apache-2.0` and wired into [`registry/services.example.json`](registry/services.example.json).
 
 ## Standardized Service Contract
 

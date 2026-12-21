@@ -20,10 +20,14 @@ class EreOnContractsTest(unittest.TestCase):
     def test_registry_covers_public_and_staging(self) -> None:
         reg = json.loads((ROOT / "registry" / "services.example.json").read_text(encoding="utf-8"))
         names = {s["name"] for s in reg["services"]}
-        expected_public = {"ufq-id", "safedok", "rolemd", "vestmd", "agentapis", "syncdok", "fromfive", "leowser", "vroker"}
-        expected_staging = {"freerouter", "askgate", "runbox", "workdok"}
+        expected_public = {
+            "ufq-id", "safedok", "rolemd", "vestmd", "agentapis", "syncdok", "fromfive", "leowser", "vroker",
+            "wayve", "kaged", "knokup", "relaypad",
+        }
         self.assertTrue(expected_public.issubset(names))
-        self.assertTrue(expected_staging.issubset(names))
+        statuses = {s["name"]: s["status"] for s in reg["services"]}
+        for nm in expected_public:
+            self.assertEqual(statuses[nm], "public")
 
     def test_manifest_validator_rejects_bad_entry(self) -> None:
         bad = {
