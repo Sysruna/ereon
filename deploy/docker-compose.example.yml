@@ -1,0 +1,53 @@
+# Reference composition topology for EreOn microservices.
+# Copy ../.env.example to .env and configure secrets before running any service.
+# All host bindings default strictly to loopback (127.0.0.1).
+
+services:
+  safedok:
+    profiles: ["core", "full"]
+    image: ghcr.io/sysruna/safedok:latest
+    # build: ../path/to/safedok
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8787:8787"
+    environment:
+      SAFEDOK_DATA_DIR: /data
+      SAFEDOK_HOST: 0.0.0.0
+      SAFEDOK_PORT: 8787
+      SAFEDOK_MASTER_KEY: ${SAFEDOK_MASTER_KEY:-}
+      SAFEDOK_UFQ_VERIFY_URL: ${SAFEDOK_UFQ_VERIFY_URL:-}
+      SAFEDOK_WEBHOOK_URL: ${SAFEDOK_WEBHOOK_URL:-}
+      SAFEDOK_WEBHOOK_SECRET: ${SAFEDOK_WEBHOOK_SECRET:-}
+    volumes:
+      - safedok_data:/data
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+  vestmd:
+    profiles: ["full"]
+    image: ghcr.io/sysruna/vestmd:latest
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8081:8081"
+    security_opt:
+      - no-new-privileges:true
+
+  leowser:
+    profiles: ["full"]
+    image: ghcr.io/sysruna/leowser:latest
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:18080:8000"
+    environment:
+      DATA_DIR: /data
+    volumes:
+      - leowser_data:/data
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  safedok_data:
+  leowser_data:

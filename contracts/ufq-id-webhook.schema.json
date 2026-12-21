@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.sysruna.com/ereon/ufq-id-webhook.schema.json",
+  "title": "EreOn Lightweight Outbound Mention Webhook Trigger",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "event",
+    "target",
+    "feedId",
+    "channel",
+    "createdAt"
+  ],
+  "properties": {
+    "event": {
+      "type": "string",
+      "const": "mention"
+    },
+    "target": {
+      "type": "string",
+      "minLength": 2
+    },
+    "feedId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "channel": {
+      "type": "string",
+      "const": "main"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

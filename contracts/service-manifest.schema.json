@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.sysruna.com/ereon/service-manifest.schema.json",
+  "title": "EreOn Service Manifest",
+  "description": "Discovery manifest exposed at /.well-known/sysruna-service.json by Sysruna standalone microservices.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "name",
+    "version",
+    "status",
+    "layer",
+    "repository",
+    "license",
+    "interfaces",
+    "healthPath",
+    "authModes"
+  ],
+  "properties": {
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{1,48}$"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+([+-][A-Za-z0-9.-]+)?$"
+    },
+    "status": {
+      "type": "string",
+      "enum": ["public", "staging"]
+    },
+    "layer": {
+      "type": "string",
+      "enum": [
+        "identity",
+        "secrets",
+        "governance",
+        "authority",
+        "discovery",
+        "docking",
+        "runtime",
+        "execution",
+        "routing",
+        "hitl",
+        "collaboration",
+        "settlement"
+      ]
+    },
+    "repository": {
+      "type": "string",
+      "pattern": "^https://github\\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"
+    },
+    "license": {
+      "type": "string",
+      "minLength": 2
+    },
+    "summary": {
+      "type": "string",
+      "maxLength": 240
+    },
+    "interfaces": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": ["http", "mcp", "cli", "spec"]
+      }
+    },
+    "healthPath": {
+      "type": "string",
+      "pattern": "^/"
+    },
+    "authModes": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": ["ufq-id", "bearer", "totp", "dpop", "none"]
+      }
+    },
+    "mcpTools": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9_]+$"
+      }
+    }
+  }
+}

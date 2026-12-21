@@ -1,0 +1,45 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+*.env
+.envrc
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+.vault/
+credentials.json
+service-account*.json
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+.pytest_cache/
+
+# Node
+node_modules/
+.next/
+.turbo/
+.vercel/
+*.tsbuildinfo
+
+# OS / editor / runtime
+.DS_Store
+Thumbs.db
+*.swp
+*.tmp
+*.bak
+.idea/
+.vscode/
+logs/
+*.sqlite
+*.sqlite3
+*.db
