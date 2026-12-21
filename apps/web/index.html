@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>EreOn — Dual-Mode MSA Shell</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body data-mode="mobile">
+  <header class="topbar">
+    <div class="brand">
+      <span class="dot"></span>
+      <strong>EreOn</strong>
+      <span class="badge">v0.2.0 · Thin Shell</span>
+    </div>
+    <nav class="mode-switch" aria-label="Workspace mode">
+      <button id="btnMobile" class="mode-btn active" type="button">Default · Mobile</button>
+      <button id="btnExpert" class="mode-btn" type="button">Expert · PC Hub</button>
+    </nav>
+    <div class="top-meta">
+      <span id="gatewayStatus" class="status-pill">Connecting...</span>
+    </div>
+  </header>
+
+  <main class="shell">
+    <!-- Default Mode: Mobile single-timeline chat + 1-tap HITL + personal docs -->
+    <section id="viewMobile" class="view mobile-view">
+      <div class="timeline-card">
+        <div class="card-head">
+          <h2>Unified Timeline</h2>
+          <span class="muted">Single stream · zero hidden threads</span>
+        </div>
+        <div id="timelineList" class="timeline-list">
+          <div class="msg msg-system">Connected to EreOn Gateway. Standalone Sysruna services compose lazily with graceful degradation.</div>
+        </div>
+        <form id="chatForm" class="composer">
+          <input id="chatInput" type="text" placeholder="Ask an agent or inspect a service..." autocomplete="off" />
+          <button type="submit">Send</button>
+        </form>
+      </div>
+
+      <aside class="mobile-side">
+        <div class="mini-card">
+          <h3>Pending 1-Tap Check (knokup)</h3>
+          <p class="muted">Fail-closed TTL · zero-trace ephemeral approval slot.</p>
+          <div class="chip-row">
+            <span class="chip">0 pending</span>
+            <span class="chip">TTL 180s</span>
+          </div>
+        </div>
+        <div class="mini-card">
+          <h3>Personal Markdown Docs</h3>
+          <ul class="doc-list">
+            <li>MEMORY.md — Core context</li>
+            <li>USER.md — Preferences</li>
+            <li>routines.md — 5m watch schedule</li>
+          </ul>
+        </div>
+      </aside>
+    </section>
+
+    <!-- Expert Mode: PC workspace multi-panel hub -->
+    <section id="viewExpert" class="view expert-view" hidden>
+      <div class="expert-header">
+        <div>
+          <h2>Microservice Control Plane</h2>
+          <p class="muted">All 13 standalone Sysruna building blocks discovered from the EreOn registry.</p>
+        </div>
+        <button id="btnProbe" class="action-btn" type="button">Probe Health</button>
+      </div>
+
+      <div id="serviceGrid" class="service-grid"></div>
+
+      <div class="expert-panels">
+        <div class="panel">
+          <h3>Relay QA Board (relaypad)</h3>
+          <p class="muted">Cross-family team rotations, 10m timeout handoffs, and P0–P3 regression tracking.</p>
+          <div class="panel-metric" id="relaySummary">Ready for endpoint binding</div>
+        </div>
+        <div class="panel">
+          <h3>Shared Vault (safedok)</h3>
+          <p class="muted">Zero-disk AES-256-GCM secrets with RBAC, TOTP 2FA unlock, and D-7/D-1 expiry alerts.</p>
+          <div class="panel-metric" id="vaultSummary">Zero plaintext stored in shell</div>
+        </div>
+        <div class="panel">
+          <h3>Router &amp; Runner (wayve · kaged)</h3>
+          <p class="muted">ToS-safe LLM routing with safedok late binding and argv-guarded isolated execution receipts.</p>
+          <div class="panel-metric" id="execSummary">Graceful degrade enabled</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

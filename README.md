@@ -108,6 +108,9 @@ ereon/
 ```bash
 python3 scripts/validate_contracts.py
 python3 -m unittest discover -s tests -v
+
+# Start the runnable thin gateway & dual-mode UI MVP (http://127.0.0.1:8080)
+python3 -m gateway.cli serve --host 127.0.0.1 --port 8080
 ```
 
 See [`deploy/docker-compose.example.yml`](deploy/docker-compose.example.yml) for composing services locally with Docker Compose profiles.
