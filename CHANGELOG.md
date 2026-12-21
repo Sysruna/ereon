@@ -4,6 +4,14 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and [Semantic Versioning](https://semver.org/).
 
+## [1.0.0] - 2026-12-22
+
+### Added
+- Production BFF proxy (`/v1/proxy/<service>/*`) with strict service allowlist, path-traversal guard, `X-Request-Id` propagation, and upstream token injection.
+- Live `POST /v1/chat` routed through `Sysruna/wayve` (`X-AI-Generated: true`).
+- Concurrent `ThreadPoolExecutor` 13-service health telemetry with per-service latency.
+- Full interactive Dual-Mode Workspace (`apps/web/`): Mobile Timeline (`wayve` chat + `knokup` 1-Tap/zero-trace OTP + `relaypad` optimistic-locked `.md` editor) and Expert PC Hub (`relaypad` cross-family QA board, `kaged` isolated runner, `safedok`/`wayve` ToS inspector, `rolemd`/`agentapis`/`ufq-id` explorer).
+
 ## [0.2.0] - 2026-12-22
 
 ### Added

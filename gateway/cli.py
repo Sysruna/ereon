@@ -1,4 +1,4 @@
-"""CLI entrypoint for EreOn thin gateway and dual-mode UI."""
+"""CLI entrypoint for EreOn v1.0 thin gateway and dual-mode workspace."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ from .server import DEFAULT_REGISTRY, create_server, load_endpoints_from_env
 
 
 def main() -> int:
-    p = argparse.ArgumentParser(prog="ereon", description="Thin MSA orchestrator gateway and dual-mode UI.")
+    p = argparse.ArgumentParser(prog="ereon", description="Thin MSA orchestrator gateway and dual-mode workspace.")
     sub = p.add_subparsers(dest="cmd", required=True)
     sp = sub.add_parser("serve")
     sp.add_argument("--host", default=os.environ.get("EREON_HOST", "127.0.0.1"))

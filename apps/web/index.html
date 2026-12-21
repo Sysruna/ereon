@@ -3,94 +3,177 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>EreOn — Dual-Mode MSA Shell</title>
-  <link rel="stylesheet" href="/style.css" />
+  <title>EreOn v1.0 — Sysruna MSA Workspace</title>
+  <link rel="stylesheet" href="./style.css" />
 </head>
 <body data-mode="mobile">
   <header class="topbar">
     <div class="brand">
+      <a class="back-link" href="/dashboard" title="Back to Unified Dashboard">&larr; Dashboard</a>
       <span class="dot"></span>
       <strong>EreOn</strong>
-      <span class="badge">v0.2.0 · Thin Shell</span>
+      <span class="badge">v1.0.0 · 13-Service MSA</span>
     </div>
     <nav class="mode-switch" aria-label="Workspace mode">
       <button id="btnMobile" class="mode-btn active" type="button">Default · Mobile</button>
       <button id="btnExpert" class="mode-btn" type="button">Expert · PC Hub</button>
     </nav>
     <div class="top-meta">
-      <span id="gatewayStatus" class="status-pill">Connecting...</span>
+      <span id="gatewayStatus" class="status-pill">Probing MSA...</span>
     </div>
   </header>
 
   <main class="shell">
-    <!-- Default Mode: Mobile single-timeline chat + 1-tap HITL + personal docs -->
+    <!-- DEFAULT MODE: Mobile Single-Timeline Chat + 1-Tap HITL + Live Personal Docs -->
     <section id="viewMobile" class="view mobile-view">
       <div class="timeline-card">
-        <div class="card-head">
-          <h2>Unified Timeline</h2>
-          <span class="muted">Single stream · zero hidden threads</span>
+        <div class="card-head row-between">
+          <div>
+            <h2>Unified Agent Timeline</h2>
+            <p class="muted">Routed via <code>wayve</code> (ToS-safe · zero-secret) · Try <code>/exec echo hello</code>, <code>/knock Approve deploy</code>, or <code>/probe</code></p>
+          </div>
+          <select id="modelSelect" class="select-sm" aria-label="Model route">
+            <option value="auto">wayve · auto</option>
+          </select>
         </div>
+
         <div id="timelineList" class="timeline-list">
-          <div class="msg msg-system">Connected to EreOn Gateway. Standalone Sysruna services compose lazily with graceful degradation.</div>
+          <div class="msg msg-system">EreOn v1.0 connected. All 13 standalone Sysruna microservices compose over unified HTTP + MCP contracts.</div>
         </div>
+
         <form id="chatForm" class="composer">
-          <input id="chatInput" type="text" placeholder="Ask an agent or inspect a service..." autocomplete="off" />
+          <input id="chatInput" type="text" placeholder="Message via wayve router, or /exec <cmd>, /knock <prompt>..." autocomplete="off" />
           <button type="submit">Send</button>
         </form>
       </div>
 
       <aside class="mobile-side">
+        <!-- Live 1-Tap HITL & Zero-Trace OTP (knokup) -->
         <div class="mini-card">
-          <h3>Pending 1-Tap Check (knokup)</h3>
-          <p class="muted">Fail-closed TTL · zero-trace ephemeral approval slot.</p>
-          <div class="chip-row">
-            <span class="chip">0 pending</span>
-            <span class="chip">TTL 180s</span>
+          <div class="row-between">
+            <h3>1-Tap HITL &amp; OTP (knokup)</h3>
+            <span id="knokBadge" class="chip">Idle</span>
           </div>
+          <p class="muted">Fail-closed TTL · AES-256-GCM zero-trace ephemeral input.</p>
+          <div class="btn-row">
+            <button id="btnNewApproval" class="btn-sm" type="button">+ 1-Tap Approval</button>
+            <button id="btnNewOtp" class="btn-sm ghost" type="button">+ Zero-Trace OTP</button>
+          </div>
+          <div id="knokActiveBox" class="sub-box" hidden>
+            <div id="knokPrompt" class="sub-title"></div>
+            <input id="knokOtpInput" class="input-sm" type="text" placeholder="Enter one-shot OTP / 2FA code" hidden />
+            <div class="btn-row">
+              <button id="btnApprove" class="btn-sm ok" type="button">Approve</button>
+              <button id="btnDeny" class="btn-sm danger" type="button">Deny</button>
+              <button id="btnConsume" class="btn-sm" type="button" hidden>Consume &amp; Wipe</button>
+            </div>
+          </div>
+          <div id="knokResult" class="mono-note"></div>
         </div>
+
+        <!-- Live Personal Markdown Docs (relaypad /v1/docs) -->
         <div class="mini-card">
-          <h3>Personal Markdown Docs</h3>
-          <ul class="doc-list">
-            <li>MEMORY.md — Core context</li>
-            <li>USER.md — Preferences</li>
-            <li>routines.md — 5m watch schedule</li>
-          </ul>
+          <div class="row-between">
+            <h3>Personal Docs (.md)</h3>
+            <span id="docVersionBadge" class="chip">v1</span>
+          </div>
+          <div class="tab-row">
+            <button class="doc-tab active" data-doc="MEMORY.md" type="button">MEMORY.md</button>
+            <button class="doc-tab" data-doc="USER.md" type="button">USER.md</button>
+            <button class="doc-tab" data-doc="routines.md" type="button">routines.md</button>
+          </div>
+          <textarea id="docEditor" class="doc-editor" rows="7" spellcheck="false"></textarea>
+          <div class="row-between">
+            <span id="docStatus" class="muted">Optimistic lock active</span>
+            <button id="btnSaveDoc" class="btn-sm" type="button">Save .md</button>
+          </div>
         </div>
       </aside>
     </section>
 
-    <!-- Expert Mode: PC workspace multi-panel hub -->
+    <!-- EXPERT MODE: Multi-Panel PC Operations Workspace -->
     <section id="viewExpert" class="view expert-view" hidden>
       <div class="expert-header">
         <div>
-          <h2>Microservice Control Plane</h2>
-          <p class="muted">All 13 standalone Sysruna building blocks discovered from the EreOn registry.</p>
+          <h2>Sysruna 13-Microservice Control Plane</h2>
+          <p class="muted">Concurrent live health telemetry, direct console links, and interactive MSA operations.</p>
         </div>
-        <button id="btnProbe" class="action-btn" type="button">Probe Health</button>
+        <div class="btn-row">
+          <button id="btnProbe" class="action-btn" type="button">Refresh Live Telemetry</button>
+        </div>
       </div>
 
       <div id="serviceGrid" class="service-grid"></div>
 
-      <div class="expert-panels">
+      <div class="expert-grid-2">
+        <!-- Panel 1: Live Relay QA & Work Board (relaypad) -->
         <div class="panel">
-          <h3>Relay QA Board (relaypad)</h3>
-          <p class="muted">Cross-family team rotations, 10m timeout handoffs, and P0–P3 regression tracking.</p>
-          <div class="panel-metric" id="relaySummary">Ready for endpoint binding</div>
+          <div class="row-between">
+            <div>
+              <h3>Relay QA &amp; Handoff Board (relaypad)</h3>
+              <p class="muted">Cross-family team rotations · 10m timeout auto-handoffs · P0–P3 regression cards.</p>
+            </div>
+            <button id="btnRefreshCards" class="btn-sm ghost" type="button">Reload</button>
+          </div>
+          <form id="cardForm" class="inline-form">
+            <input id="cardTitle" class="input-sm" type="text" placeholder="New Relay QA Card title (e.g. Release v1.0 QA)" required />
+            <input id="cardVer" class="input-sm w-small" type="text" placeholder="v1.0.0" value="v1.0.0" />
+            <button class="btn-sm" type="submit">+ Create Relay Card</button>
+          </form>
+          <div id="cardList" class="stack-list"></div>
+          <div id="handoffSummary" class="mono-note"></div>
         </div>
+
+        <!-- Panel 2: Live Isolated Command Runner (kaged) -->
         <div class="panel">
-          <h3>Shared Vault (safedok)</h3>
-          <p class="muted">Zero-disk AES-256-GCM secrets with RBAC, TOTP 2FA unlock, and D-7/D-1 expiry alerts.</p>
-          <div class="panel-metric" id="vaultSummary">Zero plaintext stored in shell</div>
+          <div class="row-between">
+            <div>
+              <h3>Isolated Command Guard &amp; Runner (kaged)</h3>
+              <p class="muted">Fail-closed <code>argv</code> validation (<code>shell=False</code>), RLIMIT caps, and redacted receipts.</p>
+            </div>
+          </div>
+          <div class="chip-row">
+            <button class="chip-btn" data-argv="echo Hello from isolated kaged runner" type="button">Safe: echo</button>
+            <button class="chip-btn" data-argv="python3 -c print(6*7)" type="button">Safe: python3</button>
+            <button class="chip-btn" data-argv="sed {s/a/b/e} file.txt" type="button">Attack: sed {s///e}</button>
+            <button class="chip-btn" data-argv="cat /etc/passwd" type="button">Attack: /etc/passwd</button>
+          </div>
+          <div class="inline-form">
+            <input id="kagedInput" class="input-sm" type="text" value="echo Hello from isolated kaged runner" />
+            <button id="btnKagedCheck" class="btn-sm ghost" type="button">Check Guard</button>
+            <button id="btnKagedExec" class="btn-sm" type="button">Execute</button>
+          </div>
+          <pre id="kagedOut" class="code-box">Select a preset or enter an argv command.</pre>
         </div>
+
+        <!-- Panel 3: Shared Vault & ToS-Safe Router (safedok + wayve) -->
         <div class="panel">
-          <h3>Router &amp; Runner (wayve · kaged)</h3>
-          <p class="muted">ToS-safe LLM routing with safedok late binding and argv-guarded isolated execution receipts.</p>
-          <div class="panel-metric" id="execSummary">Graceful degrade enabled</div>
+          <h3>Shared Vault &amp; ToS-Safe Router (safedok · wayve)</h3>
+          <p class="muted">Envelope AES-256-GCM vault status (zero plaintext) and ToS compliance filter verification.</p>
+          <div id="vaultBox" class="sub-box">Loading safedok status...</div>
+          <div class="btn-row">
+            <button id="btnTosOk" class="btn-sm ghost" type="button">Test Official BYOK Config</button>
+            <button id="btnTosBad" class="btn-sm ghost" type="button">Test Forbidden OAuth/wreq-js</button>
+          </div>
+          <pre id="tosOut" class="code-box">Click a ToS policy test above.</pre>
+        </div>
+
+        <!-- Panel 4: Governance & Verified API Registry (rolemd + agentapis + ufq-id) -->
+        <div class="panel">
+          <h3>Role Governance &amp; AgentAPIs Explorer (rolemd · agentapis · ufq-id)</h3>
+          <p class="muted">Search ISCO-08 occupational roles, MCP/x402 endpoints, and test UFQ-ID rotating tokens.</p>
+          <div class="inline-form">
+            <input id="catalogQuery" class="input-sm" type="text" placeholder="Search roles or APIs (e.g. developer, search, github)..." />
+            <button id="btnSearchRoles" class="btn-sm ghost" type="button">Roles</button>
+            <button id="btnSearchApis" class="btn-sm" type="button">AgentAPIs</button>
+            <button id="btnMintUfq" class="btn-sm ghost" type="button">UFQ-ID Demo</button>
+          </div>
+          <pre id="catalogOut" class="code-box">Query RoleMD, AgentAPIs, or mint/verify a one-time UFQ-ID token.</pre>
         </div>
       </div>
     </section>
   </main>
 
-  <script src="/app.js"></script>
+  <script src="./app.js"></script>
 </body>
 </html>
