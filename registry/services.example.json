@@ -1,48 +1,30 @@
 {
-  "schemaVersion": "0.1.0",
+  "schemaVersion": "0.2.2",
   "services": [
     {
       "name": "ufq-id",
-      "version": "0.1.0",
+      "version": "0.2.2",
       "status": "public",
       "layer": "identity",
       "repository": "https://github.com/Sysruna/ufq-id",
       "license": "Apache-2.0",
-      "summary": "Post-quantum ML-KEM-768 TOFU and BLAKE3 rotating one-time identifiers.",
-      "interfaces": [
-        "http",
-        "cli"
-      ],
+      "summary": "Post-quantum ML-KEM-768 TOFU and BLAKE3 rotating one-time session identifiers.",
+      "interfaces": ["http", "cli"],
       "healthPath": "/health",
-      "authModes": [
-        "ufq-id"
-      ]
+      "authModes": ["ufq-id"]
     },
     {
       "name": "safedok",
-      "version": "0.1.0",
+      "version": "0.2.2",
       "status": "public",
       "layer": "secrets",
       "repository": "https://github.com/Sysruna/safedok",
       "license": "Apache-2.0",
-      "summary": "Zero-disk, RBAC-gated shared encrypted vault with AES-256-GCM, TOTP unlock, and MCP/HTTP delivery.",
-      "interfaces": [
-        "http",
-        "mcp",
-        "cli"
-      ],
+      "summary": "Zero-disk, RBAC-gated shared encrypted vault with AES-256-GCM, TOTP unlock, and MCP 2026-07-28 delivery.",
+      "interfaces": ["http", "mcp", "cli"],
       "healthPath": "/health",
-      "authModes": [
-        "bearer",
-        "ufq-id",
-        "totp"
-      ],
-      "mcpTools": [
-        "safedok_status",
-        "safedok_list",
-        "safedok_resolve_ref",
-        "safedok_expiries"
-      ]
+      "authModes": ["bearer", "ufq-id", "totp", "oauth2.1"],
+      "mcpTools": ["safedok_status", "safedok_list", "safedok_resolve_ref", "safedok_expiries"]
     },
     {
       "name": "rolemd",
@@ -52,14 +34,9 @@
       "repository": "https://github.com/Sysruna/rolemd",
       "license": "Apache-2.0",
       "summary": "Canonical ROLE.md job profiles and monotonic compliance compiler.",
-      "interfaces": [
-        "cli",
-        "spec"
-      ],
+      "interfaces": ["cli", "spec"],
       "healthPath": "/health",
-      "authModes": [
-        "none"
-      ]
+      "authModes": ["none"]
     },
     {
       "name": "vestmd",
@@ -68,16 +45,10 @@
       "layer": "authority",
       "repository": "https://github.com/Sysruna/vestmd",
       "license": "Apache-2.0",
-      "summary": "Session-scoped JIT least-privilege authorization engine (AuthZEN 1.0 + DPoP).",
-      "interfaces": [
-        "http",
-        "cli"
-      ],
+      "summary": "Session-scoped JIT least-privilege authorization engine (OpenID AuthZEN 1.0 + RFC 9449 DPoP).",
+      "interfaces": ["http", "cli"],
       "healthPath": "/health",
-      "authModes": [
-        "dpop",
-        "bearer"
-      ]
+      "authModes": ["dpop", "bearer"]
     },
     {
       "name": "agentapis",
@@ -86,16 +57,10 @@
       "layer": "discovery",
       "repository": "https://github.com/Sysruna/agentapis",
       "license": "Apache-2.0",
-      "summary": "Curated registry of agent-friendly APIs, MCP servers, and x402 endpoints.",
-      "interfaces": [
-        "http",
-        "cli",
-        "spec"
-      ],
+      "summary": "Curated registry of ToS-verified agent-friendly APIs, MCP servers, and x402 endpoints.",
+      "interfaces": ["http", "cli", "spec"],
       "healthPath": "/health",
-      "authModes": [
-        "none"
-      ]
+      "authModes": ["none"]
     },
     {
       "name": "syncdok",
@@ -105,15 +70,9 @@
       "repository": "https://github.com/Sysruna/syncdok",
       "license": "Apache-2.0",
       "summary": "ToS-safe multi-agent docking hub and burn-on-read ephemeral secret handoff.",
-      "interfaces": [
-        "http",
-        "mcp"
-      ],
+      "interfaces": ["http", "mcp"],
       "healthPath": "/health",
-      "authModes": [
-        "bearer",
-        "ufq-id"
-      ]
+      "authModes": ["bearer", "ufq-id"]
     },
     {
       "name": "fromfive",
@@ -122,32 +81,22 @@
       "layer": "runtime",
       "repository": "https://github.com/Sysruna/fromfive",
       "license": "Apache-2.0",
-      "summary": "Zero-token 5-minute watch daemon with hard cost circuit breakers and EU AI Act Art. 50 notices.",
-      "interfaces": [
-        "http",
-        "cli"
-      ],
+      "summary": "Zero-token 5-minute watch daemon with hard cost/2-error circuit breakers and KR/EU AI disclosure headers.",
+      "interfaces": ["http", "cli"],
       "healthPath": "/health",
-      "authModes": [
-        "bearer",
-        "none"
-      ]
+      "authModes": ["bearer", "none"]
     },
     {
       "name": "leowser",
-      "version": "0.1.0",
+      "version": "0.2.2",
       "status": "public",
       "layer": "execution",
       "repository": "https://github.com/Sysruna/leowser",
       "license": "Apache-2.0",
-      "summary": "Self-hosted Playwright browser agent with optional Tor routing, zero-token playbooks, PII redaction, and safe A2UI.",
-      "interfaces": [
-        "http"
-      ],
+      "summary": "Self-hosted isolated browser agent with gVisor profile, zero-token playbooks, PII redaction, and safe A2UI.",
+      "interfaces": ["http"],
       "healthPath": "/health",
-      "authModes": [
-        "bearer"
-      ]
+      "authModes": ["bearer"]
     },
     {
       "name": "vroker",
@@ -157,109 +106,113 @@
       "repository": "https://github.com/Sysruna/vroker",
       "license": "Apache-2.0",
       "summary": "Non-custodial VROKER.md open sourcing, donation, credit, and milestone settlement protocol.",
-      "interfaces": [
-        "spec"
-      ],
+      "interfaces": ["spec"],
       "healthPath": "/health",
-      "authModes": [
-        "none"
-      ]
+      "authModes": ["none"]
     },
     {
       "name": "wayve",
-      "version": "0.1.0",
+      "version": "0.2.2",
       "status": "public",
       "layer": "routing",
       "repository": "https://github.com/Sysruna/wayve",
       "license": "Apache-2.0",
-      "summary": "ToS-safe, zero-secret LLM router adapter with safedok late binding and pluggable upstreams.",
-      "interfaces": [
-        "http",
-        "mcp"
-      ],
+      "summary": "ToS-safe, zero-secret LLM policy, SAAR sticky cache-affinity & cost shim in front of Bifrost / vLLM Semantic Router / BYOK.",
+      "interfaces": ["http", "mcp"],
       "healthPath": "/health",
-      "authModes": [
-        "bearer",
-        "ufq-id"
-      ],
-      "mcpTools": [
-        "wayve_status",
-        "wayve_list_models",
-        "wayve_select_model",
-        "wayve_check_tos"
-      ]
+      "authModes": ["bearer", "ufq-id", "oauth2.1"],
+      "mcpTools": ["wayve_status", "wayve_list_models", "wayve_select_model", "wayve_check_tos"]
     },
     {
       "name": "kaged",
-      "version": "0.1.0",
+      "version": "0.2.2",
       "status": "public",
       "layer": "execution",
       "repository": "https://github.com/Sysruna/kaged",
       "license": "Apache-2.0",
-      "summary": "Minimal fail-closed isolated command and code execution runner with argv guards and redacted receipts.",
-      "interfaces": [
-        "http",
-        "mcp"
-      ],
+      "summary": "Fail-closed isolated command runner with argv guardrails, gVisor profile, and v0.2.2 JCS receipts.",
+      "interfaces": ["http", "mcp"],
       "healthPath": "/health",
-      "authModes": [
-        "bearer",
-        "ufq-id"
-      ],
-      "mcpTools": [
-        "kaged_status",
-        "kaged_check_command",
-        "kaged_exec"
-      ]
+      "authModes": ["bearer", "ufq-id", "oauth2.1"],
+      "mcpTools": ["kaged_status", "kaged_check_command", "kaged_exec"]
     },
     {
       "name": "knokup",
-      "version": "0.1.0",
+      "version": "0.2.2",
       "status": "public",
       "layer": "hitl",
       "repository": "https://github.com/Sysruna/knokup",
       "license": "Apache-2.0",
-      "summary": "Multi-channel HITL approval and zero-trace one-shot 2FA/OTP/CAPTCHA broker.",
-      "interfaces": [
-        "http",
-        "mcp"
-      ],
+      "summary": "Multi-channel 1-Tap HITL approval and zero-trace one-shot 2FA/OTP/CAPTCHA broker.",
+      "interfaces": ["http", "mcp"],
       "healthPath": "/health",
-      "authModes": [
-        "bearer",
-        "ufq-id"
-      ],
-      "mcpTools": [
-        "knokup_request_approval",
-        "knokup_request_input",
-        "knokup_status",
-        "knokup_cancel"
-      ]
+      "authModes": ["bearer", "ufq-id", "oauth2.1"],
+      "mcpTools": ["knokup_request_approval", "knokup_request_input", "knokup_status", "knokup_cancel"]
     },
     {
       "name": "relaypad",
-      "version": "0.1.0",
+      "version": "0.2.2",
       "status": "public",
       "layer": "collaboration",
       "repository": "https://github.com/Sysruna/relaypad",
       "license": "Apache-2.0",
-      "summary": "Multi-agent relay QA and work board backend with cross-family team rotations and timeout handoffs.",
-      "interfaces": [
-        "http",
-        "mcp"
-      ],
+      "summary": "Multi-agent relay QA & work board backend with cross-family team rotations and timeout handoffs.",
+      "interfaces": ["http", "mcp"],
       "healthPath": "/health",
-      "authModes": [
-        "bearer",
-        "ufq-id"
-      ],
-      "mcpTools": [
-        "relaypad_list_cards",
-        "relaypad_create_card",
-        "relaypad_plan_teams",
-        "relaypad_add_section",
-        "relaypad_handoff_status"
-      ]
+      "authModes": ["bearer", "ufq-id", "oauth2.1"],
+      "mcpTools": ["relaypad_list_cards", "relaypad_create_card", "relaypad_plan_teams", "relaypad_add_section", "relaypad_handoff_status"]
+    },
+    {
+      "name": "toolfuse",
+      "version": "0.2.2",
+      "status": "staging",
+      "layer": "discovery",
+      "repository": "https://github.com/Sysruna-Labs/toolfuse",
+      "license": "Apache-2.0",
+      "summary": "Hybrid BM25 + multilingual vector + RRF (k=60) Tool RAG and 100-line context compression harness.",
+      "interfaces": ["http", "mcp"],
+      "healthPath": "/health",
+      "authModes": ["bearer", "ufq-id", "oauth2.1"],
+      "mcpTools": ["toolfuse_retrieve", "toolfuse_expand_schema", "toolfuse_slice_context", "toolfuse_status"]
+    },
+    {
+      "name": "memdok",
+      "version": "0.2.2",
+      "status": "staging",
+      "layer": "memory",
+      "repository": "https://github.com/Sysruna-Labs/memdok",
+      "license": "Apache-2.0",
+      "summary": "Korean-native, pre-memory PII-gated, bi-temporal hierarchical memory engine with receipt provenance.",
+      "interfaces": ["http", "mcp"],
+      "healthPath": "/health",
+      "authModes": ["bearer", "ufq-id", "oauth2.1"],
+      "mcpTools": ["memdok_remember", "memdok_recall", "memdok_core", "memdok_forget"]
+    },
+    {
+      "name": "poppy-bridge",
+      "version": "0.2.2",
+      "status": "staging",
+      "layer": "identity",
+      "repository": "https://github.com/Sysruna-Labs/poppy-bridge",
+      "license": "Apache-2.0",
+      "summary": "Open agent identity, Poppy 1.0 pairwise session, A2A v1.0.1 JWS Agent Card, and MCP 2026-07-28 OAuth 2.1 bridge.",
+      "interfaces": ["http", "mcp", "a2a", "poppy"],
+      "healthPath": "/health",
+      "authModes": ["dpop", "bearer", "ufq-id", "oauth2.1"],
+      "mcpTools": ["poppy_discover", "poppy_mint_session", "poppy_agent_card"]
+    },
+    {
+      "name": "voxdok",
+      "version": "0.2.2",
+      "status": "staging",
+      "layer": "voice",
+      "repository": "https://github.com/Sysruna-Labs/voxdok",
+      "license": "Apache-2.0",
+      "summary": "Compliant LiveKit Agents v1.8 voice & SIP telephony control bridge with 010 anti-spoofing and mandatory AI disclosure.",
+      "interfaces": ["http", "mcp"],
+      "healthPath": "/health",
+      "authModes": ["bearer", "ufq-id", "oauth2.1"],
+      "mcpTools": ["voxdok_start_call", "voxdok_commit_intent"]
     }
   ]
 }

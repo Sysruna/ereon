@@ -24,9 +24,11 @@ VALID_LAYERS = {
     "hitl",
     "collaboration",
     "settlement",
+    "memory",
+    "voice",
 }
-VALID_INTERFACES = {"http", "mcp", "cli", "spec"}
-VALID_AUTH = {"ufq-id", "bearer", "totp", "dpop", "none"}
+VALID_INTERFACES = {"http", "mcp", "cli", "spec", "a2a", "poppy"}
+VALID_AUTH = {"ufq-id", "bearer", "totp", "dpop", "oauth2.1", "none"}
 NAME_RE = re.compile(r"^[a-z][a-z0-9-]{1,48}$")
 SEMVER_RE = re.compile(r"^[0-9]+\.[0-9]+\.[0-9]+([+-][A-Za-z0-9.-]+)?$")
 REPO_RE = re.compile(r"^https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")

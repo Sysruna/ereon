@@ -1,4 +1,4 @@
-"""Zero-dependency HTTP BFF gateway, allowlisted MSA proxy, and dual-mode workspace server for EreOn v1.0."""
+"""Zero-dependency HTTP BFF gateway, Agent-Native Reference Loop (v0.2.2), allowlisted MSA proxy, and dual-mode workspace server for EreOn v1.1."""
 
 from __future__ import annotations
 
@@ -13,9 +13,10 @@ import urllib.request
 import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from typing import Any, Dict, Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 from . import __version__
+from .loop import ReferenceLoopOrchestrator
 from .registry import ServiceRegistry
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -42,30 +43,39 @@ FORWARD_REQ_HEADERS = (
     "X-Safedok-TOTP",
     "X-Knokup-Token",
     "X-Wayve-Debug",
+    "X-Session-Id",
+    "X-Prompt-Cache-Key",
+    "anthropic-beta",
+    "traceparent",
 )
 
 
 def build_manifest() -> Dict[str, Any]:
     return {
         "name": "ereon",
+        "service_urn": f"urn:x-sysruna:adapter:sysruna/ereon@{__version__}",
         "version": __version__,
+        "contracts_version": "0.2.2",
+        "mcp_protocol_version": "2026-07-28",
         "status": "public",
-        "layer": "collaboration",
+        "layer": "control-plane",
         "repository": "https://github.com/Sysruna/ereon",
         "license": "Apache-2.0",
-        "summary": "Thin open-source MSA orchestrator BFF gateway and dual-mode workspace unifying all 13 Sysruna microservices.",
-        "interfaces": ["http"],
+        "summary": "Agent-Native Control Plane BFF gateway, v0.2.2 reference loop orchestrator, and dual-mode workspace unifying Sysruna microservices.",
+        "interfaces": ["http", "ag-ui-sse"],
         "healthPath": "/health",
-        "authModes": ["ufq-id", "bearer", "none"],
+        "authModes": ["ufq-id", "bearer", "oauth2.1", "none"],
     }
 
 
-def _problem(status: int, code: str, title: str, detail: str, instance: str = "") -> Dict[str, Any]:
+def _problem(status: int, code: str, title: str, detail: str, instance: str = "", *, retryable: Optional[bool] = None, trace_id: str = "") -> Dict[str, Any]:
     body: Dict[str, Any] = {
         "type": f"https://schemas.sysruna.com/errors/{code}",
         "title": title,
         "status": status,
         "detail": detail,
+        "retryable": (status in (429, 502, 503, 504)) if retryable is None else bool(retryable),
+        "trace_id": trace_id or f"tr_{uuid.uuid4().hex[:16]}",
         "code": code,
     }
     if instance:
@@ -89,6 +99,10 @@ def load_endpoints_from_env() -> Dict[str, str]:
         "kaged": os.environ.get("KAGED_URL", "").strip(),
         "knokup": os.environ.get("KNOKUP_URL", "").strip(),
         "relaypad": os.environ.get("RELAYPAD_URL", "").strip(),
+        "toolfuse": os.environ.get("TOOLFUSE_URL", "").strip(),
+        "memdok": os.environ.get("MEMDOK_URL", "").strip(),
+        "poppy-bridge": os.environ.get("POPPY_BRIDGE_URL", "").strip(),
+        "voxdok": os.environ.get("VOXDOK_URL", "").strip(),
     }
     return {k: v for k, v in mapping.items() if v}
 
@@ -111,6 +125,7 @@ class _EreOnServer(ThreadingHTTPServer):
         self.web_dir = web_dir
         self.api_token = api_token
         self.upstream_token = upstream_token
+        self.loop = ReferenceLoopOrchestrator(registry, upstream_token=upstream_token)
         self.started_at = time.time()
         super().__init__(addr, handler_cls)
 
@@ -147,7 +162,7 @@ class EreOnHandler(BaseHTTPRequestHandler):
         self.wfile.write(data)
 
     def _send_json(self, status: int, obj: Dict[str, Any], req_id: str, *, problem: bool = False, extra_headers: Optional[Dict[str, str]] = None) -> None:
-        raw = json.dumps(obj, ensure_ascii=True).encode("utf-8")
+        raw = json.dumps(obj, ensure_ascii=False).encode("utf-8")
         ctype = "application/problem+json; charset=utf-8" if problem else "application/json; charset=utf-8"
         self._send_bytes(status, raw, ctype, req_id, extra_headers=extra_headers)
 
@@ -165,14 +180,20 @@ class EreOnHandler(BaseHTTPRequestHandler):
         auth = (self.headers.get("Authorization") or "").strip()
         tok = auth[7:].strip() if auth.lower().startswith("bearer ") else (self.headers.get("X-Portal-Token") or "").strip()
         if not tok or not hmac.compare_digest(tok, self.server.api_token):
-            self._send_json(401, _problem(401, "unauthorized", "Unauthorized", "Authentication required", self.path), req_id, problem=True)
+            self._send_json(
+                401,
+                _problem(401, "unauthorized", "Unauthorized", "Authentication required", self.path, retryable=False, trace_id=req_id),
+                req_id,
+                problem=True,
+                extra_headers={"WWW-Authenticate": 'Bearer realm="ereon"'},
+            )
             return False
         return True
 
     def _send_static(self, rel_name: str, req_id: str) -> None:
         fpath = (self.server.web_dir / rel_name).resolve()
         if not str(fpath).startswith(str(self.server.web_dir.resolve())) or not fpath.is_file():
-            self._send_json(404, _problem(404, "not_found", "Not Found", "Asset not found", self.path), req_id, problem=True)
+            self._send_json(404, _problem(404, "not_found", "Not Found", "Asset not found", self.path, retryable=False, trace_id=req_id), req_id, problem=True)
             return
         ctype, _ = mimetypes.guess_type(str(fpath))
         self._send_bytes(200, fpath.read_bytes(), f"{ctype or 'application/octet-stream'}; charset=utf-8", req_id)
@@ -183,29 +204,61 @@ class EreOnHandler(BaseHTTPRequestHandler):
             {
                 "event": "gateway.heartbeat",
                 "version": __version__,
+                "contractsVersion": "0.2.2",
                 "serviceCount": len(svcs),
                 "configuredCount": sum(1 for s in svcs if s.get("configured")),
                 "uptimeSeconds": round(time.time() - self.server.started_at, 1),
             },
-            ensure_ascii=True,
+            ensure_ascii=False,
         )
         body = f"event: heartbeat\ndata: {payload}\n\n".encode("utf-8")
         self._send_bytes(200, body, "text/event-stream; charset=utf-8", req_id)
 
+    def _handle_reference_loop(self, req_id: str, *, stream_sse: bool = False) -> None:
+        try:
+            raw = self._read_body()
+            body = json.loads(raw.decode("utf-8") if raw else "{}")
+            if not isinstance(body, dict):
+                raise ValueError("not_object")
+        except Exception:
+            self._send_json(400, _problem(400, "invalid_json", "Bad Request", "Invalid JSON payload", self.path, retryable=False, trace_id=req_id), req_id, problem=True)
+            return
+
+        events: List[Tuple[str, Dict[str, Any]]] = []
+        try:
+            result = self.server.loop.execute(body, event_sink=(lambda ev, data: events.append((ev, data))) if stream_sse else None)
+        except LookupError as exc:
+            self._send_json(503, _problem(503, str(exc), "Service Unconfigured", f"Required loop service missing: {exc}", self.path, retryable=True, trace_id=req_id), req_id, problem=True)
+            return
+        except PermissionError as exc:
+            self._send_json(403, _problem(403, "loop_action_denied", "Action Denied", str(exc), self.path, retryable=False, trace_id=req_id), req_id, problem=True)
+            return
+        except Exception as exc:
+            self._send_json(502, _problem(502, "loop_execution_failed", "Loop Execution Failed", str(exc), self.path, retryable=True, trace_id=req_id), req_id, problem=True)
+            return
+
+        if stream_sse:
+            chunks = [f"event: {ev}\ndata: {json.dumps(data, ensure_ascii=False)}\n\n" for ev, data in events]
+            chunks.append(f"event: RESULT\ndata: {json.dumps(result, ensure_ascii=False)}\n\n")
+            self._send_bytes(200, "".join(chunks).encode("utf-8"), "text/event-stream; charset=utf-8", req_id)
+            return
+
+        self._send_json(200, result, req_id)
+
     def _handle_proxy(self, method: str, svc_name: str, subpath: str, query: str, req_id: str) -> None:
         svc = self.server.registry.get_service(svc_name)
         if not svc:
-            self._send_json(404, _problem(404, "service_not_found", "Not Found", f"Unknown service '{svc_name}'", self.path), req_id, problem=True)
+            self._send_json(404, _problem(404, "service_not_found", "Not Found", f"Unknown service '{svc_name}'", self.path, retryable=False, trace_id=req_id), req_id, problem=True)
             return
         clean_sub = subpath or "/"
         if ".." in clean_sub.split("/"):
-            self._send_json(400, _problem(400, "invalid_path", "Bad Request", "Path traversal blocked", self.path), req_id, problem=True)
+            self._send_json(400, _problem(400, "invalid_path", "Bad Request", "Path traversal blocked", self.path, retryable=False, trace_id=req_id), req_id, problem=True)
             return
         base_url = self.server.registry.get_endpoint(svc_name)
         if not base_url:
             self._send_json(
                 503,
-                _problem(503, "service_unconfigured", "Service Unconfigured", f"Service '{svc_name}' is not bound in this profile.", self.path),
+                _problem(503, "service_unconfigured", "Service Unconfigured", f"Service '{svc_name}' is not bound in this profile.", self.path, retryable=True, trace_id=req_id),
                 req_id,
                 problem=True,
             )
@@ -214,7 +267,7 @@ class EreOnHandler(BaseHTTPRequestHandler):
         try:
             raw_body = self._read_body() if method in ("POST", "PUT", "DELETE", "PATCH") else None
         except ValueError:
-            self._send_json(413, _problem(413, "payload_too_large", "Payload Too Large", "Request body exceeds 1 MiB", self.path), req_id, problem=True)
+            self._send_json(413, _problem(413, "payload_too_large", "Payload Too Large", "Request body exceeds 1 MiB", self.path, retryable=False, trace_id=req_id), req_id, problem=True)
             return
 
         target_url = f"{base_url}{clean_sub}" + (f"?{query}" if query else "")
@@ -240,7 +293,7 @@ class EreOnHandler(BaseHTTPRequestHandler):
         except Exception:
             self._send_json(
                 502,
-                _problem(502, "upstream_unreachable", "Bad Gateway", f"Downstream service '{svc_name}' unreachable", self.path),
+                _problem(502, "upstream_unreachable", "Bad Gateway", f"Downstream service '{svc_name}' unreachable", self.path, retryable=True, trace_id=req_id),
                 req_id,
                 problem=True,
             )
@@ -250,7 +303,7 @@ class EreOnHandler(BaseHTTPRequestHandler):
         if not wayve_url:
             self._send_json(
                 503,
-                _problem(503, "router_unconfigured", "Router Unconfigured", "Bind WAYVE_URL to enable live routed chat.", "/v1/chat"),
+                _problem(503, "router_unconfigured", "Router Unconfigured", "Bind WAYVE_URL to enable live routed chat.", "/v1/chat", retryable=True, trace_id=req_id),
                 req_id,
                 problem=True,
             )
@@ -259,21 +312,26 @@ class EreOnHandler(BaseHTTPRequestHandler):
             raw = self._read_body()
             body = json.loads(raw.decode("utf-8") if raw else "{}")
         except Exception:
-            self._send_json(400, _problem(400, "invalid_json", "Bad Request", "Invalid JSON payload", "/v1/chat"), req_id, problem=True)
+            self._send_json(400, _problem(400, "invalid_json", "Bad Request", "Invalid JSON payload", "/v1/chat", retryable=False, trace_id=req_id), req_id, problem=True)
             return
 
-        payload = {
+        payload: Dict[str, Any] = {
             "model": str(body.get("model") or "auto"),
             "messages": list(body.get("messages") or []),
         }
         if body.get("max_tokens"):
             payload["max_tokens"] = int(body["max_tokens"])
+        if body.get("session_id"):
+            payload["session_id"] = str(body["session_id"])
 
         hdrs = {
             "Content-Type": "application/json",
             "X-Request-Id": req_id,
             "User-Agent": f"ereon-gateway/{__version__}",
         }
+        sess_hdr = (self.headers.get("X-Session-Id") or str(body.get("session_id") or "")).strip()
+        if sess_hdr:
+            hdrs["X-Session-Id"] = sess_hdr
         if self.server.upstream_token:
             hdrs["Authorization"] = f"Bearer {self.server.upstream_token}"
         up_req = urllib.request.Request(
@@ -285,12 +343,21 @@ class EreOnHandler(BaseHTTPRequestHandler):
         try:
             with urllib.request.urlopen(up_req, timeout=45) as resp:
                 data = json.loads(resp.read().decode("utf-8"))
-                self._send_json(200, data, req_id, extra_headers={"X-AI-Generated": "true"})
+                self._send_json(
+                    200,
+                    data,
+                    req_id,
+                    extra_headers={
+                        "X-AI-Generated": "true",
+                        "X-AI-Disclosure-Version": "1",
+                        "X-AI-Disclosure-Jurisdiction": "KR-AI-Basic-Act-Art31,EU-AI-Act-Art50",
+                    },
+                )
         except urllib.error.HTTPError as exc:
             ctype = exc.headers.get("Content-Type") or "application/problem+json; charset=utf-8"
             self._send_bytes(int(exc.code), exc.read(), ctype, req_id)
         except Exception:
-            self._send_json(502, _problem(502, "router_unreachable", "Bad Gateway", "wayve router unreachable", "/v1/chat"), req_id, problem=True)
+            self._send_json(502, _problem(502, "router_unreachable", "Bad Gateway", "wayve router unreachable", "/v1/chat", retryable=True, trace_id=req_id), req_id, problem=True)
 
     def _dispatch(self, method: str) -> None:
         req_id = self._request_id()
@@ -299,10 +366,24 @@ class EreOnHandler(BaseHTTPRequestHandler):
         path = raw_path if raw_path == "/" else raw_path.rstrip("/")
 
         if method == "GET" and path == "/health":
-            self._send_json(200, {"ok": True, "service": "ereon", "version": __version__}, req_id)
+            self._send_json(200, {"ok": True, "service": "ereon", "version": __version__, "contractsVersion": "0.2.2"}, req_id)
             return
         if method == "GET" and path == "/.well-known/sysruna-service.json":
             self._send_json(200, build_manifest(), req_id)
+            return
+        if method == "GET" and path == "/.well-known/oauth-protected-resource":
+            proto = (self.headers.get("X-Forwarded-Proto") or "http").split(",", 1)[0].strip()
+            host = (self.headers.get("Host") or "localhost").strip()
+            self._send_json(
+                200,
+                {
+                    "resource": f"{proto}://{host}",
+                    "bearer_methods_supported": ["header"],
+                    "mcp_protocol_version": "2026-07-28",
+                    "resource_documentation": "https://github.com/Sysruna/ereon",
+                },
+                req_id,
+            )
             return
 
         if not self._check_auth(req_id):
@@ -318,8 +399,9 @@ class EreOnHandler(BaseHTTPRequestHandler):
             self._send_json(
                 200,
                 {
-                    "schemaVersion": "0.1.0",
+                    "schemaVersion": "0.2.2",
                     "version": __version__,
+                    "contractsVersion": "0.2.2",
                     "count": len(svcs),
                     "configuredCount": sum(1 for s in svcs if s.get("configured")),
                     "healthyCount": healthy_cnt if probe else None,
@@ -335,6 +417,12 @@ class EreOnHandler(BaseHTTPRequestHandler):
         if method == "POST" and path == "/v1/chat":
             self._handle_chat(req_id)
             return
+        if method == "POST" and path == "/v1/loop/execute":
+            self._handle_reference_loop(req_id, stream_sse=False)
+            return
+        if method == "POST" and path == "/v1/loop/stream":
+            self._handle_reference_loop(req_id, stream_sse=True)
+            return
 
         m_p = PROXY_RE.match(raw_path)
         if m_p:
@@ -346,7 +434,7 @@ class EreOnHandler(BaseHTTPRequestHandler):
             name = m_h.group(1)
             svc = self.server.registry.get_service(name)
             if not svc:
-                self._send_json(404, _problem(404, "service_not_found", "Not Found", f"Unknown service '{name}'", path), req_id, problem=True)
+                self._send_json(404, _problem(404, "service_not_found", "Not Found", f"Unknown service '{name}'", path, retryable=False, trace_id=req_id), req_id, problem=True)
                 return
             ep = self.server.registry.get_endpoint(name)
             if not ep:
@@ -361,13 +449,13 @@ class EreOnHandler(BaseHTTPRequestHandler):
             name = m_s.group(1)
             svc = self.server.registry.get_service(name)
             if not svc:
-                self._send_json(404, _problem(404, "service_not_found", "Not Found", f"Unknown service '{name}'", path), req_id, problem=True)
+                self._send_json(404, _problem(404, "service_not_found", "Not Found", f"Unknown service '{name}'", path, retryable=False, trace_id=req_id), req_id, problem=True)
                 return
             ep = self.server.registry.get_endpoint(name)
             self._send_json(200, {**svc, "configured": bool(ep)}, req_id)
             return
 
-        self._send_json(404, _problem(404, "not_found", "Not Found", "Endpoint not found", path), req_id, problem=True)
+        self._send_json(404, _problem(404, "not_found", "Not Found", "Endpoint not found", path, retryable=False, trace_id=req_id), req_id, problem=True)
 
     def do_GET(self) -> None:
         self._dispatch("GET")

@@ -422,7 +422,7 @@
     const r = await api("./v1/proxy/wayve/v1/tos/check", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ adapter: "litellm", authMode: "official_api_key", keyRef: "{{vault:openai_key}}" }),
+      body: JSON.stringify({ adapter: "bifrost", authMode: "official_api_key", keyRef: "{{vault:openai_key}}" }),
     });
     $("tosOut").textContent = JSON.stringify(r.data, null, 2);
   });
@@ -430,7 +430,7 @@
     const r = await api("./v1/proxy/wayve/v1/tos/check", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ adapter: "omniroute", authMode: "consumer_oauth", transport: "wreq-js" }),
+      body: JSON.stringify({ adapter: "openai_compat", authMode: "consumer_oauth", transport: "wreq-js" }),
     });
     $("tosOut").textContent = JSON.stringify(r.data, null, 2);
   });
@@ -452,6 +452,18 @@
     const r = await api("./v1/proxy/ufq-id/api/ufq-id/demo-ratchet", { method: "POST" });
     $("catalogOut").textContent = JSON.stringify(r.data, null, 2);
   });
+
+  if ($("btnRunLoop")) {
+    $("btnRunLoop").addEventListener("click", async () => {
+      $("loopOut").textContent = "Running 6-stage v0.2.2 Reference Loop...";
+      const r = await api("./v1/loop/execute", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ query: $("loopQuery").value.trim() }),
+      });
+      $("loopOut").textContent = JSON.stringify(r.data, null, 2);
+    });
+  }
 
   $("btnMobile").addEventListener("click", () => setMode("mobile"));
   $("btnExpert").addEventListener("click", () => setMode("expert"));

@@ -5,6 +5,7 @@ WORKDIR /app
 COPY gateway ./gateway
 COPY apps ./apps
 COPY registry ./registry
+COPY schemas ./schemas
 COPY contracts ./contracts
 USER ereon
 EXPOSE 8085

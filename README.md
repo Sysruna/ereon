@@ -122,3 +122,13 @@ See [`deploy/docker-compose.example.yml`](deploy/docker-compose.example.yml) for
 - **Contributing**: DCO 1.1 sign-off required (`git commit -s`) — see [CONTRIBUTING.md](CONTRIBUTING.md)
 - **Code of Conduct**: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
 - **AI Index**: [`llms.txt`](llms.txt)
+
+## Agent-Native Control Plane Reference Loop (`v0.2.2`)
+
+`POST /v1/loop/execute` (and AG-UI 1.0 SSE `POST /v1/loop/stream`) executes the deterministic 6-stage control-plane loop:
+1. `memdok.recall` — clean bi-temporal context recall
+2. `toolfuse.retrieve` — hybrid BM25 + multilingual vector + RRF (`k=60`) tool discovery (`>=80%` schema compression)
+3. `vestmd` `/access/v1/evaluation` — OpenID AuthZEN 1.0 evaluation with sender-constrained RFC 9449 Ed25519 `DPoP`
+4. `kaged` `/v1/exec` + `toolfuse` 100-line context slice
+5. `v0.2.2` `receipt.schema.json` RFC 8785 JCS verification
+6. `memdok.remember` — Pre-Memory PII Gate + `tool_receipt_id` provenance writeback
