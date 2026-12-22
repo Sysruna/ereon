@@ -163,56 +163,56 @@
       "mcpTools": ["relaypad_list_cards", "relaypad_create_card", "relaypad_plan_teams", "relaypad_add_section", "relaypad_handoff_status"]
     },
     {
-      "name": "toolfuse",
+      "name": "toolskim",
       "version": "0.2.2",
-      "status": "staging",
+      "status": "public",
       "layer": "discovery",
-      "repository": "https://github.com/Sysruna-Labs/toolfuse",
+      "repository": "https://github.com/Sysruna/toolskim",
       "license": "Apache-2.0",
-      "summary": "Hybrid BM25 + multilingual vector + RRF (k=60) Tool RAG and 100-line context compression harness.",
+      "summary": "Hybrid BM25 + multilingual vector + RRF (k=60) Tool RAG, allow-list filter, rug-pull schema-pin verifier, and 100-line context slicer.",
       "interfaces": ["http", "mcp"],
       "healthPath": "/health",
       "authModes": ["bearer", "ufq-id", "oauth2.1"],
-      "mcpTools": ["toolfuse_retrieve", "toolfuse_expand_schema", "toolfuse_slice_context", "toolfuse_status"]
+      "mcpTools": ["toolskim_retrieve", "toolskim_expand_schema", "toolskim_verify_pin", "toolskim_slice_context", "toolskim_status"]
     },
     {
-      "name": "memdok",
+      "name": "memseal",
       "version": "0.2.2",
-      "status": "staging",
+      "status": "public",
       "layer": "memory",
-      "repository": "https://github.com/Sysruna-Labs/memdok",
+      "repository": "https://github.com/Sysruna/memseal",
       "license": "Apache-2.0",
-      "summary": "Korean-native, pre-memory PII-gated, bi-temporal hierarchical memory engine with receipt provenance.",
+      "summary": "Korean-native, pre-memory PII-gated, bi-temporal hierarchical memory engine with fact superseding and v0.2.2 revocation receipts.",
       "interfaces": ["http", "mcp"],
       "healthPath": "/health",
       "authModes": ["bearer", "ufq-id", "oauth2.1"],
-      "mcpTools": ["memdok_remember", "memdok_recall", "memdok_core", "memdok_forget"]
+      "mcpTools": ["memseal_remember", "memseal_recall", "memseal_core", "memseal_forget"]
     },
     {
-      "name": "poppy-bridge",
+      "name": "sigpass",
       "version": "0.2.2",
-      "status": "staging",
+      "status": "public",
       "layer": "identity",
-      "repository": "https://github.com/Sysruna-Labs/poppy-bridge",
+      "repository": "https://github.com/Sysruna/sigpass",
       "license": "Apache-2.0",
-      "summary": "Open agent identity, Poppy 1.0 pairwise session, A2A v1.0.1 JWS Agent Card, and MCP 2026-07-28 OAuth 2.1 bridge.",
+      "summary": "Open agent identity, Poppy 1.0 pairwise session, A2A v1.0.1 JWS Agent Card signer/verifier, and MCP 2026-07-28 OAuth 2.1 bridge.",
       "interfaces": ["http", "mcp", "a2a", "poppy"],
       "healthPath": "/health",
       "authModes": ["dpop", "bearer", "ufq-id", "oauth2.1"],
-      "mcpTools": ["poppy_discover", "poppy_mint_session", "poppy_agent_card"]
+      "mcpTools": ["sigpass_discover", "sigpass_mint_session", "sigpass_agent_card", "sigpass_verify_card"]
     },
     {
-      "name": "voxdok",
+      "name": "clearsip",
       "version": "0.2.2",
-      "status": "staging",
+      "status": "public",
       "layer": "voice",
-      "repository": "https://github.com/Sysruna-Labs/voxdok",
+      "repository": "https://github.com/Sysruna/clearsip",
       "license": "Apache-2.0",
-      "summary": "Compliant LiveKit Agents v1.8 voice & SIP telephony control bridge with 010 anti-spoofing and mandatory AI disclosure.",
+      "summary": "Compliant voice & SIP telephony control bridge (LiveKit v1.8 & Pipecat WS) with 010 anti-spoofing, barge-in lock, and DTMF scrub.",
       "interfaces": ["http", "mcp"],
       "healthPath": "/health",
       "authModes": ["bearer", "ufq-id", "oauth2.1"],
-      "mcpTools": ["voxdok_start_call", "voxdok_commit_intent"]
+      "mcpTools": ["clearsip_start_call", "clearsip_ack_disclosure", "clearsip_commit_intent"]
     }
   ]
 }

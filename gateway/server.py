@@ -1,4 +1,4 @@
-"""Zero-dependency HTTP BFF gateway, Agent-Native Reference Loop (v0.2.2), allowlisted MSA proxy, and dual-mode workspace server for EreOn v1.1."""
+"""Zero-dependency HTTP BFF gateway, fault-isolated Agent-Native Reference Loop (v0.2.2), allowlisted MSA proxy, and dual-mode workspace for EreOn v1.2."""
 
 from __future__ import annotations
 
@@ -18,6 +18,7 @@ from typing import Any, Dict, List, Optional, Tuple
 from . import __version__
 from .loop import ReferenceLoopOrchestrator
 from .registry import ServiceRegistry
+from .resilience import BulkheadFullError, CircuitBreakerRegistry, CircuitOpenError, IdempotencyCache
 
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_REGISTRY = ROOT / "registry" / "services.example.json"
@@ -60,15 +61,17 @@ def build_manifest() -> Dict[str, Any]:
         "status": "public",
         "layer": "control-plane",
         "repository": "https://github.com/Sysruna/ereon",
+        "homepage": "https://www.sysruna.com",
         "license": "Apache-2.0",
-        "summary": "Agent-Native Control Plane BFF gateway, v0.2.2 reference loop orchestrator, and dual-mode workspace unifying Sysruna microservices.",
+        "summary": "Fault-isolated Agent-Native Control Plane BFF gateway, v0.2.2 reference loop orchestrator, and dual-mode workspace unifying 17 Sysruna microservices.",
         "interfaces": ["http", "ag-ui-sse"],
         "healthPath": "/health",
+        "readyPath": "/ready",
         "authModes": ["ufq-id", "bearer", "oauth2.1", "none"],
     }
 
 
-def _problem(status: int, code: str, title: str, detail: str, instance: str = "", *, retryable: Optional[bool] = None, trace_id: str = "") -> Dict[str, Any]:
+def _problem(status: int, code: str, title: str, detail: str, instance: str = "", *, retryable: Optional[bool] = None, trace_id: str = "", retry_after_sec: Optional[int] = None) -> Dict[str, Any]:
     body: Dict[str, Any] = {
         "type": f"https://schemas.sysruna.com/errors/{code}",
         "title": title,
@@ -80,6 +83,8 @@ def _problem(status: int, code: str, title: str, detail: str, instance: str = ""
     }
     if instance:
         body["instance"] = instance
+    if retry_after_sec is not None:
+        body["retry_after_sec"] = int(retry_after_sec)
     return body
 
 
@@ -99,10 +104,10 @@ def load_endpoints_from_env() -> Dict[str, str]:
         "kaged": os.environ.get("KAGED_URL", "").strip(),
         "knokup": os.environ.get("KNOKUP_URL", "").strip(),
         "relaypad": os.environ.get("RELAYPAD_URL", "").strip(),
-        "toolfuse": os.environ.get("TOOLFUSE_URL", "").strip(),
-        "memdok": os.environ.get("MEMDOK_URL", "").strip(),
-        "poppy-bridge": os.environ.get("POPPY_BRIDGE_URL", "").strip(),
-        "voxdok": os.environ.get("VOXDOK_URL", "").strip(),
+        "toolskim": os.environ.get("TOOLSKIM_URL", "").strip(),
+        "memseal": os.environ.get("MEMSEAL_URL", "").strip(),
+        "sigpass": os.environ.get("SIGPASS_URL", "").strip(),
+        "clearsip": os.environ.get("CLEARSIP_URL", "").strip(),
     }
     return {k: v for k, v in mapping.items() if v}
 
@@ -120,12 +125,21 @@ class _EreOnServer(ThreadingHTTPServer):
         *,
         api_token: Optional[str] = None,
         upstream_token: Optional[str] = None,
+        breakers: Optional[CircuitBreakerRegistry] = None,
+        idempotency: Optional[IdempotencyCache] = None,
     ):
         self.registry = registry
         self.web_dir = web_dir
         self.api_token = api_token
         self.upstream_token = upstream_token
-        self.loop = ReferenceLoopOrchestrator(registry, upstream_token=upstream_token)
+        self.breakers = breakers or CircuitBreakerRegistry()
+        self.idempotency = idempotency or IdempotencyCache()
+        self.loop = ReferenceLoopOrchestrator(
+            registry,
+            upstream_token=upstream_token,
+            breakers=self.breakers,
+            idempotency=self.idempotency,
+        )
         self.started_at = time.time()
         super().__init__(addr, handler_cls)
 
@@ -224,11 +238,20 @@ class EreOnHandler(BaseHTTPRequestHandler):
             self._send_json(400, _problem(400, "invalid_json", "Bad Request", "Invalid JSON payload", self.path, retryable=False, trace_id=req_id), req_id, problem=True)
             return
 
+        idem_key = (self.headers.get("X-Idempotency-Key") or "").strip() or None
         events: List[Tuple[str, Dict[str, Any]]] = []
         try:
-            result = self.server.loop.execute(body, event_sink=(lambda ev, data: events.append((ev, data))) if stream_sse else None)
+            result = self.server.loop.execute(
+                body,
+                idempotency_key=idem_key,
+                event_sink=(lambda ev, data: events.append((ev, data))) if stream_sse else None,
+            )
         except LookupError as exc:
             self._send_json(503, _problem(503, str(exc), "Service Unconfigured", f"Required loop service missing: {exc}", self.path, retryable=True, trace_id=req_id), req_id, problem=True)
+            return
+        except (CircuitOpenError, BulkheadFullError) as exc:
+            ra = exc.retry_after_sec if isinstance(exc, CircuitOpenError) else 5
+            self._send_json(503, _problem(503, "circuit_open", "Service Temporarily Isolated", str(exc), self.path, retryable=True, trace_id=req_id, retry_after_sec=ra), req_id, problem=True)
             return
         except PermissionError as exc:
             self._send_json(403, _problem(403, "loop_action_denied", "Action Denied", str(exc), self.path, retryable=False, trace_id=req_id), req_id, problem=True)
@@ -282,15 +305,44 @@ class EreOnHandler(BaseHTTPRequestHandler):
             hdrs["Authorization"] = f"Bearer {self.server.upstream_token}"
             hdrs["X-Portal-Token"] = self.server.upstream_token
 
+        try:
+            self.server.breakers.acquire(svc_name)
+        except CircuitOpenError as exc:
+            self._send_json(
+                503,
+                _problem(503, "circuit_open", "Service Temporarily Isolated", str(exc), self.path, retryable=True, trace_id=req_id, retry_after_sec=exc.retry_after_sec),
+                req_id,
+                problem=True,
+            )
+            return
+        except BulkheadFullError as exc:
+            self._send_json(
+                503,
+                _problem(503, "bulkhead_saturated", "Service Busy", str(exc), self.path, retryable=True, trace_id=req_id, retry_after_sec=2),
+                req_id,
+                problem=True,
+            )
+            return
+
         up_req = urllib.request.Request(target_url, data=raw_body if raw_body else None, headers=hdrs, method=method)
         try:
-            with urllib.request.urlopen(up_req, timeout=30) as resp:
+            timeout = self.server.breakers.timeout_for(svc_name)
+            with urllib.request.urlopen(up_req, timeout=timeout) as resp:
                 ctype = resp.headers.get("Content-Type") or "application/json; charset=utf-8"
-                self._send_bytes(int(resp.status), resp.read(), ctype, req_id)
+                body_bytes = resp.read()
+                self.server.breakers.release_success(svc_name)
+                self._send_bytes(int(resp.status), body_bytes, ctype, req_id)
         except urllib.error.HTTPError as exc:
+            code = int(exc.code)
             ctype = exc.headers.get("Content-Type") or "application/problem+json; charset=utf-8"
-            self._send_bytes(int(exc.code), exc.read(), ctype, req_id)
-        except Exception:
+            err_bytes = exc.read()
+            if code >= 500:
+                self.server.breakers.release_failure(svc_name, f"http_{code}")
+            else:
+                self.server.breakers.release_neutral(svc_name)
+            self._send_bytes(code, err_bytes, ctype, req_id)
+        except Exception as exc:
+            self.server.breakers.release_failure(svc_name, type(exc).__name__)
             self._send_json(
                 502,
                 _problem(502, "upstream_unreachable", "Bad Gateway", f"Downstream service '{svc_name}' unreachable", self.path, retryable=True, trace_id=req_id),
@@ -334,6 +386,13 @@ class EreOnHandler(BaseHTTPRequestHandler):
             hdrs["X-Session-Id"] = sess_hdr
         if self.server.upstream_token:
             hdrs["Authorization"] = f"Bearer {self.server.upstream_token}"
+
+        try:
+            self.server.breakers.acquire("wayve")
+        except (CircuitOpenError, BulkheadFullError) as exc:
+            self._send_json(503, _problem(503, "circuit_open", "Router Temporarily Isolated", str(exc), "/v1/chat", retryable=True, trace_id=req_id), req_id, problem=True)
+            return
+
         up_req = urllib.request.Request(
             f"{wayve_url}/v1/chat/completions",
             data=json.dumps(payload).encode("utf-8"),
@@ -341,8 +400,9 @@ class EreOnHandler(BaseHTTPRequestHandler):
             method="POST",
         )
         try:
-            with urllib.request.urlopen(up_req, timeout=45) as resp:
+            with urllib.request.urlopen(up_req, timeout=self.server.breakers.timeout_for("wayve")) as resp:
                 data = json.loads(resp.read().decode("utf-8"))
+                self.server.breakers.release_success("wayve")
                 self._send_json(
                     200,
                     data,
@@ -354,9 +414,16 @@ class EreOnHandler(BaseHTTPRequestHandler):
                     },
                 )
         except urllib.error.HTTPError as exc:
+            code = int(exc.code)
             ctype = exc.headers.get("Content-Type") or "application/problem+json; charset=utf-8"
-            self._send_bytes(int(exc.code), exc.read(), ctype, req_id)
-        except Exception:
+            err_bytes = exc.read()
+            if code >= 500:
+                self.server.breakers.release_failure("wayve", f"http_{code}")
+            else:
+                self.server.breakers.release_neutral("wayve")
+            self._send_bytes(code, err_bytes, ctype, req_id)
+        except Exception as exc:
+            self.server.breakers.release_failure("wayve", type(exc).__name__)
             self._send_json(502, _problem(502, "router_unreachable", "Bad Gateway", "wayve router unreachable", "/v1/chat", retryable=True, trace_id=req_id), req_id, problem=True)
 
     def _dispatch(self, method: str) -> None:
@@ -365,8 +432,11 @@ class EreOnHandler(BaseHTTPRequestHandler):
         query = self.path.split("?", 1)[1] if "?" in self.path else ""
         path = raw_path if raw_path == "/" else raw_path.rstrip("/")
 
-        if method == "GET" and path == "/health":
+        if method == "GET" and path in ("/health", "/healthz"):
             self._send_json(200, {"ok": True, "service": "ereon", "version": __version__, "contractsVersion": "0.2.2"}, req_id)
+            return
+        if method == "GET" and path in ("/ready", "/readyz"):
+            self._send_json(200, {"ok": True, "ready": True, "service": "ereon", "version": __version__}, req_id)
             return
         if method == "GET" and path == "/.well-known/sysruna-service.json":
             self._send_json(200, build_manifest(), req_id)
@@ -392,9 +462,16 @@ class EreOnHandler(BaseHTTPRequestHandler):
         if method == "GET" and path in STATIC_FILES:
             self._send_static(STATIC_FILES[path], req_id)
             return
+        if method == "GET" and path == "/v1/resilience":
+            self._send_json(200, self.server.breakers.snapshot(), req_id)
+            return
         if method == "GET" and path == "/v1/services":
             probe = "probe=1" in query or "probe=true" in query
             svcs = self.server.registry.list_services(probe=probe)
+            bsnap = self.server.breakers.snapshot()["services"]
+            for s in svcs:
+                nm = str(s.get("name") or "")
+                s["breaker"] = bsnap.get(nm, {"state": "closed"})
             healthy_cnt = sum(1 for s in svcs if (s.get("health") or {}).get("state") == "healthy")
             self._send_json(
                 200,
@@ -478,6 +555,8 @@ def create_server(
     web_dir: Optional[Path] = None,
     api_token: Optional[str] = None,
     upstream_token: Optional[str] = None,
+    breakers: Optional[CircuitBreakerRegistry] = None,
+    idempotency: Optional[IdempotencyCache] = None,
 ) -> _EreOnServer:
     reg = registry or ServiceRegistry(DEFAULT_REGISTRY, endpoints=load_endpoints_from_env())
     return _EreOnServer(
@@ -487,4 +566,6 @@ def create_server(
         web_dir or DEFAULT_WEB_DIR,
         api_token=api_token if api_token is not None else (os.environ.get("EREON_API_TOKEN") or None),
         upstream_token=upstream_token if upstream_token is not None else (os.environ.get("EREON_UPSTREAM_TOKEN") or None),
+        breakers=breakers,
+        idempotency=idempotency,
     )

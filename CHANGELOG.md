@@ -1,5 +1,11 @@
 # Changelog — EreOn
 
+## [1.2.0] - 2026-12-22
+- Added per-service fault isolation (`gateway/resilience.py`): 3-state circuit breakers, concurrency bulkheads, bounded timeouts/retries, and `IdempotencyCache`.
+- Added graceful degradation for `toolskim` (fallback safe tool list + local 100-line slice), `memseal` (stateless mode), and `sigpass` (feature disable).
+- Updated all 17 service bindings to graduated public `Sysruna` repos (`toolskim`, `memseal`, `sigpass`, `clearsip`). Added `GET /ready` and `GET /v1/resilience`.
+
+
 All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and [Semantic Versioning](https://semver.org/).

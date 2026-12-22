@@ -1,4 +1,4 @@
-"""Unit and E2E Reference Loop integration tests for EreOn v1.1 Agent-Native Control Plane."""
+"""Unit and E2E Reference Loop integration tests for EreOn v1.2 Agent-Native Control Plane."""
 
 from __future__ import annotations
 
@@ -118,7 +118,7 @@ class _MockDownstreamHandler(BaseHTTPRequestHandler):
         self.end_headers()
 
 
-class EreOnGatewayV11Test(unittest.TestCase):
+class EreOnGatewayV12Test(unittest.TestCase):
     def setUp(self) -> None:
         self.mock = ThreadingHTTPServer(("127.0.0.1", 0), _MockDownstreamHandler)
         self.mock_port = self.mock.server_address[1]
@@ -130,10 +130,10 @@ class EreOnGatewayV11Test(unittest.TestCase):
             endpoints={
                 "safedok": base,
                 "wayve": base,
-                "toolfuse": base,
+                "toolskim": base,
                 "vestmd": base,
                 "kaged": base,
-                "memdok": base,
+                "memseal": base,
             },
         )
         self.srv = create_server(reg, host="127.0.0.1", port=0, upstream_token="internal-test-token")
@@ -146,11 +146,16 @@ class EreOnGatewayV11Test(unittest.TestCase):
         self.mock.shutdown()
         self.mock.server_close()
 
-    def test_concurrent_probe_proxy_and_chat_orchestration(self) -> None:
+    def test_concurrent_probe_proxy_ready_and_chat_orchestration(self) -> None:
+        with urllib.request.urlopen(f"http://127.0.0.1:{self.port}/ready", timeout=5) as resp:
+            rdata = json.loads(resp.read().decode("utf-8"))
+            self.assertTrue(rdata["ready"])
+
         with urllib.request.urlopen(f"http://127.0.0.1:{self.port}/v1/services?probe=1", timeout=5) as resp:
             data = json.loads(resp.read().decode("utf-8"))
             self.assertEqual(data["count"], 17)
             self.assertEqual(data["healthyCount"], 6)
+            self.assertTrue(all(s["status"] == "public" for s in data["services"]))
 
         with urllib.request.urlopen(f"http://127.0.0.1:{self.port}/v1/proxy/safedok/v1/public-status", timeout=5) as resp:
             pdata = json.loads(resp.read().decode("utf-8"))
@@ -180,19 +185,19 @@ class EreOnGatewayV11Test(unittest.TestCase):
             out = json.loads(resp.read().decode("utf-8"))
             self.assertTrue(out["ok"])
             self.assertEqual(out["outcome"], "ok")
+            self.assertEqual(out["degradedServices"], [])
             self.assertGreaterEqual(out["selectedTool"]["tokenReductionRatio"], 0.80)
             self.assertEqual(out["receipt"]["receipt_version"], "0.2.2")
             self.assertEqual(out["memoryRecord"]["toolReceiptId"], "kgr_mock001")
-            step_names = [s["step"] for s in out["steps"]]
             self.assertEqual(
-                step_names,
+                [s["step"] for s in out["steps"]],
                 [
-                    "memdok.recall",
-                    "toolfuse.retrieve",
+                    "memseal.recall",
+                    "toolskim.retrieve",
                     "vestmd.authzen_evaluation",
                     "kaged.exec",
                     "contracts.verify_receipt",
-                    "memdok.remember",
+                    "memseal.remember",
                 ],
             )
 
@@ -205,6 +210,7 @@ class EreOnGatewayV11Test(unittest.TestCase):
         with urllib.request.urlopen(sreq, timeout=5) as resp:
             sse_txt = resp.read().decode("utf-8")
             self.assertIn("event: RUN_STARTED", sse_txt)
+            self.assertIn("event: STATE_SNAPSHOT", sse_txt)
             self.assertIn("event: RUN_FINISHED", sse_txt)
 
     def test_proxy_blocks_unknown_service_and_unconfigured_service(self) -> None:
@@ -215,7 +221,7 @@ class EreOnGatewayV11Test(unittest.TestCase):
         self.assertFalse(prob["retryable"])
 
         with self.assertRaises(urllib.error.HTTPError) as ctx503:
-            urllib.request.urlopen(f"http://127.0.0.1:{self.port}/v1/proxy/voxdok/health", timeout=5)
+            urllib.request.urlopen(f"http://127.0.0.1:{self.port}/v1/proxy/clearsip/health", timeout=5)
         self.assertEqual(ctx503.exception.code, 503)
 
 
