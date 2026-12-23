@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.sysruna.com/syncdok/0.3.0/read-receipt.schema.json",
+  "title": "Sysruna Execution-Transparent Read Receipt (v0.3.0)",
+  "description": "Tracks delivery vs context_loaded read state so unread counters decrement only after real ingestion.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "room_id",
+    "actor_id",
+    "last_delivered_seq",
+    "last_read_seq",
+    "state",
+    "updated_at"
+  ],
+  "properties": {
+    "room_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "actor_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "last_delivered_seq": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "last_read_seq": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "state": {
+      "type": "string",
+      "enum": [
+        "offline",
+        "idle",
+        "delivered",
+        "context_loaded",
+        "executing",
+        "awaiting_approval",
+        "typing"
+      ]
+    },
+    "active_task_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

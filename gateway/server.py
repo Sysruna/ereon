@@ -18,7 +18,9 @@ from typing import Any, Dict, List, Optional, Tuple
 from . import __version__
 from .loop import ReferenceLoopOrchestrator
 from .registry import ServiceRegistry
+from .onboarding import coordinate_room_share, onboard_friend
 from .resilience import BulkheadFullError, CircuitBreakerRegistry, CircuitOpenError, IdempotencyCache
+from .themes import ThemeRegistry
 
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_REGISTRY = ROOT / "registry" / "services.example.json"
@@ -27,6 +29,8 @@ DEFAULT_WEB_DIR = ROOT / "apps" / "web"
 SVC_HEALTH_RE = re.compile(r"^/v1/services/([a-z0-9-]+)/health$")
 SVC_ITEM_RE = re.compile(r"^/v1/services/([a-z0-9-]+)$")
 PROXY_RE = re.compile(r"^/v1/proxy/([a-z0-9-]+)(/.*)?$")
+THEME_ITEM_RE = re.compile(r"^/v1/themes/([a-z0-9-]+)$")
+THEME_ASSET_RE = re.compile(r"^/themes/([a-z0-9-]+\.json)$")
 
 STATIC_FILES = {
     "/": "index.html",
@@ -65,6 +69,7 @@ def build_manifest() -> Dict[str, Any]:
         "license": "Apache-2.0",
         "summary": "Fault-isolated Agent-Native Control Plane BFF gateway, v0.2.2 reference loop orchestrator, and dual-mode workspace unifying 17 Sysruna microservices.",
         "interfaces": ["http", "ag-ui-sse"],
+        "uxModes": ["minimal-assistant", "classic-messenger", "retro-buddy"],
         "healthPath": "/health",
         "readyPath": "/ready",
         "authModes": ["ufq-id", "bearer", "oauth2.1", "none"],
@@ -131,6 +136,7 @@ class _EreOnServer(ThreadingHTTPServer):
     ):
         self.registry = registry
         self.web_dir = web_dir
+        self.themes = ThemeRegistry(web_dir / "themes")
         self.api_token = api_token
         self.upstream_token = upstream_token
         self.breakers = breakers or CircuitBreakerRegistry()
@@ -462,6 +468,42 @@ class EreOnHandler(BaseHTTPRequestHandler):
 
         if method == "GET" and path in STATIC_FILES:
             self._send_static(STATIC_FILES[path], req_id)
+            return
+        m_ta = THEME_ASSET_RE.match(path)
+        if method == "GET" and m_ta:
+            self._send_static(f"themes/{m_ta.group(1)}", req_id)
+            return
+        if method == "GET" and path == "/v1/themes":
+            items = self.server.themes.list_themes()
+            self._send_json(200, {"manifestVersion": "0.3.0", "count": len(items), "themes": items}, req_id)
+            return
+        m_th = THEME_ITEM_RE.match(path)
+        if method == "GET" and m_th:
+            t = self.server.themes.get_theme(m_th.group(1))
+            if not t:
+                self._send_json(404, _problem(404, "theme_not_found", "Not Found", f"Unknown theme {m_th.group(1)!r}", path, retryable=False, trace_id=req_id), req_id, problem=True)
+                return
+            self._send_json(200, t, req_id)
+            return
+        if method == "POST" and path == "/v1/friends/onboard":
+            try:
+                raw = self._read_body()
+                body = json.loads(raw.decode("utf-8")) if raw else {}
+            except Exception:
+                self._send_json(400, _problem(400, "invalid_json", "Bad Request", "Malformed JSON body", path, retryable=False, trace_id=req_id), req_id, problem=True)
+                return
+            st, out = onboard_friend(self.server.registry, body, trace_id=req_id)
+            self._send_json(st, out, req_id, problem=(st >= 400))
+            return
+        if method == "POST" and path == "/v1/rooms/share":
+            try:
+                raw = self._read_body()
+                body = json.loads(raw.decode("utf-8")) if raw else {}
+            except Exception:
+                self._send_json(400, _problem(400, "invalid_json", "Bad Request", "Malformed JSON body", path, retryable=False, trace_id=req_id), req_id, problem=True)
+                return
+            st, out = coordinate_room_share(self.server.registry, body, trace_id=req_id)
+            self._send_json(st, out, req_id, problem=(st >= 400))
             return
         if method == "GET" and path == "/v1/resilience":
             self._send_json(200, self.server.breakers.snapshot(), req_id)

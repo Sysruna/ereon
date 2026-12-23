@@ -177,3 +177,28 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; co
 @media (max-width: 920px) {
   .mobile-view, .expert-grid-2 { grid-template-columns: 1fr; }
 }
+
+/* RFC-001 (v2) 4-Stage Modular Theme Engine */
+.theme-bar { margin: 12px auto 0; max-width: 1280px; border: var(--border-window, 1px solid var(--line)); }
+.messenger-shell {
+  display: grid; gap: 10px; margin-top: 10px; padding: 10px;
+  border-radius: 8px; border: var(--border-window, 1px solid var(--line));
+  background: var(--bg); font-family: var(--font-ui, inherit); color: var(--text);
+}
+.messenger-shell[data-layout-preset="single_timeline"] { grid-template-columns: 1fr; }
+.messenger-shell[data-layout-preset="single_timeline"] .buddy-pane { display: none; }
+.messenger-shell[data-layout-preset="split_messenger"] { grid-template-columns: 220px 1fr; }
+.messenger-shell[data-layout-preset="classic_buddy_popup"] { grid-template-columns: 190px 1fr; }
+.buddy-pane { background: var(--panel); border: var(--border-window, 1px solid var(--line)); border-radius: 6px; padding: 8px; font-size: 12px; }
+.buddy-row { padding: 5px 6px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; }
+.room-messages { display: flex; flex-direction: column; gap: 6px; min-height: 76px; }
+.msg-bubble { max-width: 78%; padding: 7px 10px; font-size: 12px; border-radius: var(--radius-bubble, 10px); border: 1px solid var(--line); }
+.msg-bubble.self { align-self: flex-end; background: var(--bubble-self-bg, var(--panel-alt)); color: #111827; }
+.messenger-shell[data-layout-preset="single_timeline"] .msg-bubble.self { color: var(--text); }
+.msg-bubble.other { align-self: flex-start; background: var(--bubble-other-bg, var(--panel)); color: #111827; }
+.messenger-shell[data-layout-preset="single_timeline"] .msg-bubble.other { color: var(--text); }
+.unread-badge {
+  display: inline-block; margin-left: 6px; padding: 0 5px; border-radius: 999px; font-size: 10px; font-weight: 700;
+  background: var(--unread-badge-bg, var(--cyan)); color: var(--unread-badge-fg, #070c17);
+}
+.approval-slot { margin-top: 6px; padding: 6px 8px; border-radius: 6px; font-size: 12px; border: 1px dashed var(--line); background: var(--panel); }

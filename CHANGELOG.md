@@ -1,5 +1,14 @@
 # Changelog — EreOn
 
+
+## [1.3.0] - 2026-12-24
+
+- Implemented RFC-001 (v2) Dual-Mode UX and 4-stage modular theme engine (`gateway/themes.py`, `GET /v1/themes`, `GET /v1/themes/{id}`).
+- Added 3 built-in declarative theme packs: `minimal-assistant`, `classic-messenger`, and `retro-buddy` under `apps/web/themes/`.
+- Added atomic 4-step friend onboarding (`POST /v1/friends/onboard`: `sigpass` -> `rolemd` -> `vestmd` -> `syncdok`) and cross-room share coordinator (`POST /v1/rooms/share`).
+- Added headless store + instant theme switcher in `apps/web/{index.html,style.css,app.js}` with zero reload.
+- Synced all 5 RFC-001 (v2) `v0.3.0` wire schemas into `schemas/contracts/contracts.lock.json` (base `0.2.2` locked intact).
+
 ## [1.2.0] - 2026-12-22
 - Added per-service fault isolation (`gateway/resilience.py`): 3-state circuit breakers, concurrency bulkheads, bounded timeouts/retries, and `IdempotencyCache`.
 - Added graceful degradation for `toolskim` (fallback safe tool list + local 100-line slice), `memseal` (stateless mode), and `sigpass` (feature disable).

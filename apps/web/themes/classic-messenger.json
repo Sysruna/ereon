@@ -1,0 +1,37 @@
+{
+  "manifest_version": "0.3.0",
+  "theme_id": "classic-messenger",
+  "display_name": "Classic Messenger",
+  "description": "Split room list and chat pane with unread counters and crisp bubble tails.",
+  "default_routing_mode": "mention_only",
+  "layout_preset": "split_messenger",
+  "slots": {
+    "message_bubble": "kakao_tail",
+    "read_indicator": "kakao_unread_number",
+    "buddy_row": "modern_avatar_list",
+    "approval_card": "top_toast_drawer",
+    "typing_indicator": "bubble_dots"
+  },
+  "tokens": {
+    "--bg": "#16202e",
+    "--panel": "#1d293b",
+    "--panel-alt": "#26354d",
+    "--line": "#354764",
+    "--text": "#f1f5f9",
+    "--muted": "#a8b8cf",
+    "--accent": "#facc15",
+    "--bubble-self-bg": "#fde047",
+    "--bubble-other-bg": "#f8fafc",
+    "--unread-badge-bg": "#fde047",
+    "--unread-badge-fg": "#1e293b",
+    "--radius-bubble": "10px",
+    "--font-ui": "ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
+    "--border-window": "1px solid #354764"
+  },
+  "assets": {
+    "sound_message": "chime:ding",
+    "sound_approval": "chime:knock",
+    "sound_online": "chime:pop",
+    "icon_pack": "messenger-round"
+  }
+}

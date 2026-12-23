@@ -21,3 +21,8 @@
 - [docs/SERVICE_STANDARD.md](https://github.com/Sysruna/ereon/blob/main/docs/SERVICE_STANDARD.md)
 - [contracts/service-manifest.schema.json](https://github.com/Sysruna/ereon/blob/main/contracts/service-manifest.schema.json)
 - [SECURITY.md](https://github.com/Sysruna/ereon/blob/main/SECURITY.md)
+
+## RFC-001 (v2) — v1.3.0
+- GET /v1/themes, GET /v1/themes/{theme_id} (minimal-assistant, classic-messenger, retro-buddy)
+- POST /v1/friends/onboard (sigpass -> rolemd -> vestmd -> syncdok)
+- POST /v1/rooms/share (vestmd + knokup + memseal + brefin zero-leak coordination)

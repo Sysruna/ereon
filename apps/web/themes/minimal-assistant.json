@@ -1,0 +1,37 @@
+{
+  "manifest_version": "0.3.0",
+  "theme_id": "minimal-assistant",
+  "display_name": "Minimal Assistant",
+  "description": "Single-timeline AI assistant mode inspired by clean conversational workspaces.",
+  "default_routing_mode": "orchestrator",
+  "layout_preset": "single_timeline",
+  "slots": {
+    "message_bubble": "flat_card",
+    "read_indicator": "assistant_status_pill",
+    "buddy_row": "hidden",
+    "approval_card": "inline_timeline_card",
+    "typing_indicator": "thinking_accordion"
+  },
+  "tokens": {
+    "--bg": "#070c17",
+    "--panel": "#0f172a",
+    "--panel-alt": "#15213a",
+    "--line": "#233252",
+    "--text": "#e6edf7",
+    "--muted": "#93a4c3",
+    "--accent": "#22d3ee",
+    "--bubble-self-bg": "#1e3a5f",
+    "--bubble-other-bg": "#0f172a",
+    "--unread-badge-bg": "#22d3ee",
+    "--unread-badge-fg": "#070c17",
+    "--radius-bubble": "12px",
+    "--font-ui": "ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
+    "--border-window": "1px solid #233252"
+  },
+  "assets": {
+    "sound_message": "chime:soft",
+    "sound_approval": "chime:alert",
+    "sound_online": "chime:none",
+    "icon_pack": "minimal-vector"
+  }
+}

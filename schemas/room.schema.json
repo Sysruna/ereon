@@ -1,0 +1,147 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.sysruna.com/syncdok/0.3.0/room.schema.json",
+  "title": "Sysruna Multi-Room Descriptor (v0.3.0)",
+  "description": "Room membership, protection flags, routing mode, and cross-room policy shared by syncdok and ereon.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "room_id",
+    "type",
+    "owner_id",
+    "members",
+    "routing_mode",
+    "max_agent_hops",
+    "cross_room_policy",
+    "created_at"
+  ],
+  "properties": {
+    "room_id": {
+      "type": "string",
+      "pattern": "^rm_[0-9A-Za-z_-]{8,32}$"
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "main_assistant",
+        "dm",
+        "group"
+      ]
+    },
+    "title": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "owner_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "members": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "actor_id",
+          "kind",
+          "joined_at"
+        ],
+        "properties": {
+          "actor_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "human",
+              "agent"
+            ]
+          },
+          "owner_id": {
+            "type": "string"
+          },
+          "display_name": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "status_message": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "buddy_group": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "avatar_url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "role_urn": {
+            "type": "string"
+          },
+          "intent_tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "sigpass_card_digest": {
+            "type": "string",
+            "pattern": "^sha256:[a-f0-9]{64}$"
+          },
+          "is_orchestrator": {
+            "type": "boolean",
+            "default": false
+          },
+          "joined_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
+    },
+    "routing_mode": {
+      "type": "string",
+      "enum": [
+        "orchestrator",
+        "mention_only",
+        "router_classified"
+      ],
+      "default": "orchestrator"
+    },
+    "max_agent_hops": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10,
+      "default": 3
+    },
+    "max_responders": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 5,
+      "default": 1
+    },
+    "cross_room_policy": {
+      "type": "string",
+      "enum": [
+        "strict_approval",
+        "owner_explicit_pull_allow"
+      ],
+      "default": "owner_explicit_pull_allow"
+    },
+    "is_private_only": {
+      "type": "boolean",
+      "readOnly": true
+    },
+    "owner_present": {
+      "type": "boolean",
+      "readOnly": true
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

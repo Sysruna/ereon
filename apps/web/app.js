@@ -474,3 +474,89 @@
   loadModels();
   loadDoc("MEMORY.md");
 })();
+
+// RFC-001 (v2) Headless Store + 4-Stage Modular Theme Engine
+(function initThemeEngine() {
+  const store = {
+    activeTheme: "minimal-assistant",
+    soundEnabled: false,
+    themes: {},
+    buddies: [
+      { actor_id: "agt_orch", name: "Core Assistant", status: "ready", group: "Agents" },
+      { actor_id: "agt_qa", name: "Relay QA", status: "idle", group: "Agents" },
+      { actor_id: "usr_owner", name: "Owner", status: "online", group: "Owners" }
+    ],
+    messages: [
+      { sender: "self", text: "Check cross-room policy invariants before posting.", unread: 1 },
+      { sender: "other", text: "Verified: external rooms require JCS-bound knokup approval.", unread: 0 }
+    ],
+    pendingApproval: null
+  };
+
+  function playChime(kind) {
+    if (!store.soundEnabled || !window.AudioContext) return;
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.frequency.value = kind === "knock" ? 320 : 660;
+      gain.gain.value = 0.04;
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.08);
+    } catch (_) {}
+  }
+
+  function renderHeadless() {
+    const shell = document.getElementById("messengerPreview");
+    const meta = document.getElementById("themeMeta");
+    const buddies = document.getElementById("buddyPane");
+    const msgs = document.getElementById("roomMessages");
+    const appr = document.getElementById("approvalSlot");
+    const theme = store.themes[store.activeTheme];
+    if (!shell || !theme) return;
+
+    shell.setAttribute("data-layout-preset", theme.layout_preset);
+    Object.entries(theme.slots || {}).forEach(([k, v]) => shell.setAttribute(`data-slot-${k}`, String(v)));
+    Object.entries(theme.tokens || {}).forEach(([k, v]) => shell.style.setProperty(k, String(v)));
+    if (meta) {
+      meta.textContent = `${theme.display_name} · ${theme.layout_preset} · routing=${theme.default_routing_mode}`;
+    }
+    if (buddies) {
+      buddies.innerHTML = store.buddies.map((b) => `<div class="buddy-row"><span>${b.name}</span><span class="muted">${b.status}</span></div>`).join("");
+    }
+    if (msgs) {
+      msgs.innerHTML = store.messages.map((m) => {
+        const badge = m.unread > 0 ? `<span class="unread-badge">${theme.slots.read_indicator === "assistant_status_pill" ? "pending" : m.unread}</span>` : "";
+        return `<div class="msg-bubble ${m.sender}">${m.text}${badge}</div>`;
+      }).join("");
+    }
+    if (appr) {
+      appr.textContent = `Approval slot (${theme.slots.approval_card}): fail-closed, JCS-bound one-shot ready.`;
+    }
+    document.querySelectorAll("#themeSwitcher [data-theme-id]").forEach((btn) => {
+      btn.classList.toggle("active", btn.getAttribute("data-theme-id") === store.activeTheme);
+    });
+  }
+
+  document.querySelectorAll("#themeSwitcher [data-theme-id]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      store.activeTheme = btn.getAttribute("data-theme-id") || "minimal-assistant";
+      playChime("ding");
+      renderHeadless();
+    });
+  });
+  const soundBtn = document.getElementById("btnThemeSound");
+  if (soundBtn) {
+    soundBtn.addEventListener("click", () => {
+      store.soundEnabled = !store.soundEnabled;
+      soundBtn.textContent = `Sound: ${store.soundEnabled ? "On" : "Off"}`;
+    });
+  }
+
+  fetch("./v1/themes").then((r) => r.json()).then((d) => {
+    (d.themes || []).forEach((t) => { store.themes[t.theme_id] = t; });
+    renderHeadless();
+  }).catch(() => {});
+})();

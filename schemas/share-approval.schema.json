@@ -1,0 +1,162 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.sysruna.com/knokup/0.3.0/share-approval.schema.json",
+  "title": "Sysruna Cross-Room Share Approval (v0.3.0)",
+  "description": "One-shot JCS-digest-bound approval record for cross-room memory and artifact sharing.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "request_id",
+    "agent_id",
+    "owner_id",
+    "source_room_id",
+    "target_room_id",
+    "trigger_kind",
+    "mem_ids",
+    "proposed_payload",
+    "payload_digest",
+    "scope",
+    "expires_at",
+    "decision"
+  ],
+  "properties": {
+    "request_id": {
+      "type": "string",
+      "pattern": "^shreq_[0-9A-Za-z_-]{8,32}$"
+    },
+    "agent_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "owner_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_room_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "target_room_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "target_room_title": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "trigger_kind": {
+      "type": "string",
+      "enum": [
+        "owner_explicit_pull",
+        "agent_proactive"
+      ]
+    },
+    "owner_present_in_target": {
+      "type": "boolean"
+    },
+    "target_is_private_only": {
+      "type": "boolean"
+    },
+    "mem_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "proposed_artifacts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "artifact_id",
+          "filename",
+          "sha256"
+        ],
+        "properties": {
+          "artifact_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "filename": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^sha256:[a-f0-9]{64}$"
+          }
+        }
+      }
+    },
+    "proposed_payload": {
+      "type": "string",
+      "maxLength": 1000
+    },
+    "approved_payload": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 1000
+    },
+    "approved_artifact_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "payload_digest": {
+      "type": "string",
+      "pattern": "^sha256:[a-f0-9]{64}$"
+    },
+    "approved_payload_digest": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^sha256:[a-f0-9]{64}$"
+    },
+    "scope": {
+      "type": "string",
+      "enum": [
+        "one_shot"
+      ]
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "decision": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "approved",
+        "modified",
+        "denied",
+        "timeout"
+      ]
+    },
+    "decided_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "consumed_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "vestmd_receipt_digest": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^sha256:[a-f0-9]{64}$"
+    }
+  }
+}

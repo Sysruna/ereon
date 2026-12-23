@@ -1,0 +1,37 @@
+{
+  "manifest_version": "0.3.0",
+  "theme_id": "retro-buddy",
+  "display_name": "1st-Gen Buddy Classic",
+  "description": "Compact vertical buddy list with bevel window chrome, status notes, and popup approval dialogs.",
+  "default_routing_mode": "router_classified",
+  "layout_preset": "classic_buddy_popup",
+  "slots": {
+    "message_bubble": "kakao_tail",
+    "read_indicator": "kakao_unread_number",
+    "buddy_row": "compact_tree_with_status",
+    "approval_card": "classic_popup_dialog",
+    "typing_indicator": "status_bar_text"
+  },
+  "tokens": {
+    "--bg": "#bacee0",
+    "--panel": "#ece9d8",
+    "--panel-alt": "#f7f5eb",
+    "--line": "#7f9db9",
+    "--text": "#1f2937",
+    "--muted": "#4b5563",
+    "--accent": "#0055ea",
+    "--bubble-self-bg": "#fee500",
+    "--bubble-other-bg": "#ffffff",
+    "--unread-badge-bg": "#ffe812",
+    "--unread-badge-fg": "#111827",
+    "--radius-bubble": "6px",
+    "--font-ui": "Tahoma, 'Segoe UI', Arial, sans-serif",
+    "--border-window": "2px outset #ffffff"
+  },
+  "assets": {
+    "sound_message": "chime:retro-ding",
+    "sound_approval": "chime:knock",
+    "sound_online": "chime:buddy-in",
+    "icon_pack": "retro-pixel"
+  }
+}

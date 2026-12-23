@@ -6,6 +6,7 @@ COPY gateway ./gateway
 COPY apps ./apps
 COPY registry ./registry
 COPY contracts ./contracts
+COPY schemas ./schemas
 USER ereon
 EXPOSE 8085
 CMD ["python3", "-m", "gateway.cli", "serve", "--host", "0.0.0.0", "--port", "8085"]

@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.sysruna.com/ereon/0.3.0/theme-manifest.schema.json",
+  "title": "Sysruna EreOn 4-Stage Modular Theme Manifest (v0.3.0)",
+  "description": "Declarative layout preset, component slots, CSS variable tokens, and optional sound/icon assets.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "manifest_version",
+    "theme_id",
+    "display_name",
+    "layout_preset",
+    "slots",
+    "tokens"
+  ],
+  "properties": {
+    "manifest_version": {
+      "type": "string",
+      "pattern": "^0\\.3\\.[0-9]+$"
+    },
+    "theme_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{1,48}$"
+    },
+    "display_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 240
+    },
+    "default_routing_mode": {
+      "type": "string",
+      "enum": [
+        "orchestrator",
+        "mention_only",
+        "router_classified"
+      ],
+      "default": "orchestrator"
+    },
+    "layout_preset": {
+      "type": "string",
+      "enum": [
+        "single_timeline",
+        "split_messenger",
+        "classic_buddy_popup"
+      ]
+    },
+    "slots": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "message_bubble",
+        "read_indicator",
+        "buddy_row",
+        "approval_card",
+        "typing_indicator"
+      ],
+      "properties": {
+        "message_bubble": {
+          "type": "string",
+          "enum": [
+            "kakao_tail",
+            "flat_card",
+            "classic_text_log"
+          ]
+        },
+        "read_indicator": {
+          "type": "string",
+          "enum": [
+            "kakao_unread_number",
+            "telegram_double_check",
+            "assistant_status_pill"
+          ]
+        },
+        "buddy_row": {
+          "type": "string",
+          "enum": [
+            "compact_tree_with_status",
+            "modern_avatar_list",
+            "hidden"
+          ]
+        },
+        "approval_card": {
+          "type": "string",
+          "enum": [
+            "inline_timeline_card",
+            "top_toast_drawer",
+            "classic_popup_dialog"
+          ]
+        },
+        "typing_indicator": {
+          "type": "string",
+          "enum": [
+            "bubble_dots",
+            "status_bar_text",
+            "thinking_accordion"
+          ]
+        }
+      }
+    },
+    "tokens": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      },
+      "minProperties": 1
+    },
+    "assets": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    }
+  }
+}
