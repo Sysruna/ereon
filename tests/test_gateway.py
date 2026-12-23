@@ -153,7 +153,7 @@ class EreOnGatewayV12Test(unittest.TestCase):
 
         with urllib.request.urlopen(f"http://127.0.0.1:{self.port}/v1/services?probe=1", timeout=5) as resp:
             data = json.loads(resp.read().decode("utf-8"))
-            self.assertEqual(data["count"], 17)
+            self.assertEqual(data["count"], 18)
             self.assertEqual(data["healthyCount"], 6)
             self.assertTrue(all(s["status"] == "public" for s in data["services"]))
 

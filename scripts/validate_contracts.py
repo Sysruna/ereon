@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 VALID_LAYERS = {
     "identity",
+    "notifications",
     "secrets",
     "governance",
     "authority",
