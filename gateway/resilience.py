@@ -14,6 +14,7 @@ DEFAULT_SERVICE_TIMEOUTS: Dict[str, float] = {
     "memseal": 2.5,
     "sigpass": 2.5,
     "clearsip": 2.5,
+    "brefin": 3.0,
     "vestmd": 3.0,
     "safedok": 3.0,
     "knokup": 3.0,

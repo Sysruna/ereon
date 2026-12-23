@@ -108,6 +108,7 @@ def load_endpoints_from_env() -> Dict[str, str]:
         "memseal": os.environ.get("MEMSEAL_URL", "").strip(),
         "sigpass": os.environ.get("SIGPASS_URL", "").strip(),
         "clearsip": os.environ.get("CLEARSIP_URL", "").strip(),
+        "brefin": os.environ.get("BREFIN_URL", "").strip(),
     }
     return {k: v for k, v in mapping.items() if v}
 
