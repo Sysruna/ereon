@@ -149,3 +149,7 @@ This repository is part of the modular, standalone-first **[Sysruna](https://git
 - `GET /v1/themes` & `GET /v1/themes/{theme_id}`: serves `minimal-assistant`, `classic-messenger`, and `retro-buddy` theme manifests.
 - `POST /v1/friends/onboard`: atomic 4-step onboarding (`sigpass` -> `rolemd` -> `vestmd` -> `syncdok`) with rollback metadata.
 - `POST /v1/rooms/share`: coordinates `vestmd` policy evaluation, zero-leak `knokup` + `brefin` approval (`HTTP 202`), and JCS-bound `memseal` release.
+
+---
+
+Homepage: https://www.sysruna.com
