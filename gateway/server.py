@@ -20,6 +20,7 @@ from .loop import ReferenceLoopOrchestrator
 from .registry import ServiceRegistry
 from .onboarding import coordinate_room_share, onboard_friend
 from .resilience import BulkheadFullError, CircuitBreakerRegistry, CircuitOpenError, IdempotencyCache
+from .task_state import TaskStateStore
 from .themes import ThemeRegistry
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -140,6 +141,7 @@ class _EreOnServer(ThreadingHTTPServer):
         self.api_token = api_token
         self.upstream_token = upstream_token
         self.breakers = breakers or CircuitBreakerRegistry()
+        self.task_state = TaskStateStore(persist_dir=os.environ.get('EREON_STATE_DIR') or None)
         self.idempotency = idempotency or IdempotencyCache()
         self.loop = ReferenceLoopOrchestrator(
             registry,
@@ -494,6 +496,39 @@ class EreOnHandler(BaseHTTPRequestHandler):
                 return
             st, out = onboard_friend(self.server.registry, body, trace_id=req_id)
             self._send_json(st, out, req_id, problem=(st >= 400))
+            return
+        if method == "POST" and path == "/v1/tasks/state":
+            try:
+                raw = self._read_body()
+                body = json.loads(raw.decode("utf-8")) if raw else {}
+            except Exception:
+                self._send_json(400, _problem(400, "invalid_json", "Bad Request", "Malformed JSON body", path, retryable=False, trace_id=req_id), req_id, problem=True)
+                return
+            op = str(body.get("op") or "").strip().lower()
+            tid = str(body.get("task_id") or "")
+            try:
+                if op == "init_plan":
+                    out = self.server.task_state.init_plan(tid, str(body.get("goal") or ""), list(body.get("steps") or []))
+                elif op == "verify_step":
+                    out = self.server.task_state.verify_plan_step(tid, str(body.get("step_id") or ""), str(body.get("evidence") or ""), caller=str(body.get("caller") or "worker"))
+                elif op == "append_steering":
+                    out = self.server.task_state.append_steering(tid, mode=str(body.get("mode") or "constrain"), instruction=str(body.get("instruction") or ""), guardrails=body.get("guardrails"), steer_id=body.get("steer_id"))
+                elif op == "resolve_steering":
+                    out = self.server.task_state.resolve_steering(tid, str(body.get("steer_id") or ""), str(body.get("status") or ""), str(body.get("evidence") or ""))
+                elif op == "transition_fsm":
+                    out = self.server.task_state.transition_fsm(tid, str(body.get("state") or ""), str(body.get("reason") or ""))
+                elif op == "write_handoff":
+                    out = self.server.task_state.write_handoff(str(body.get("domain") or "general"), mode=str(body.get("mode") or "patch"), conclusions=body.get("conclusions"), sha=str(body.get("sha") or ""), open_issues=body.get("open_issues"), evidence_paths=body.get("evidence_paths"))
+                elif op == "snapshot":
+                    out = self.server.task_state.snapshot(tid)
+                else:
+                    self._send_json(400, _problem(400, "invalid_op", "Bad Request", f"Unsupported op '{op}'", path, retryable=False, trace_id=req_id), req_id, problem=True)
+                    return
+                self._send_json(200, {"ok": True, **out}, req_id)
+            except PermissionError as exc:
+                self._send_json(403, _problem(403, "verifier_only", "Forbidden", str(exc), path, retryable=False, trace_id=req_id), req_id, problem=True)
+            except (ValueError, KeyError) as exc:
+                self._send_json(400, _problem(400, "invalid_task_state", "Bad Request", str(exc), path, retryable=False, trace_id=req_id), req_id, problem=True)
             return
         if method == "POST" and path == "/v1/rooms/share":
             try:
