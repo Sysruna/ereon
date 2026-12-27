@@ -26,3 +26,4 @@
 - GET /v1/themes, GET /v1/themes/{theme_id} (minimal-assistant, classic-messenger, retro-buddy)
 - POST /v1/friends/onboard (sigpass -> rolemd -> vestmd -> syncdok)
 - POST /v1/rooms/share (vestmd + knokup + memseal + brefin zero-leak coordination)
+- RFC-001 Phase 4: fail-closed `I1`/`I2`/`I3` share redemption guards + `tests/test_rfc001_redteam.py` (6 scenarios) + `DESIGN.md`.

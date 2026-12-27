@@ -1,6 +1,12 @@
 # Changelog — EreOn
 
 
+## [Unreleased]
+
+- RFC-001 Phase 4 security hardening (`gateway/onboarding.py`): reject non-approved decisions or invalid `sha256:` digests (`403 invalid_share_approval`), filter/block unapproved extra artifacts on redeem (`403 unapproved_artifact`), enforce `I1` missing-room fail-closed (`400`) and defense-in-depth `I2` approval requirement even if upstream returns `allow: true`.
+- Added Phase 4 red-team test suite (`tests/test_rfc001_redteam.py`, 6 adversarial scenarios; `unittest` 20/20 OK).
+- Added agent-readable `DESIGN.md` companion to `contracts/theme-manifest.schema.json`.
+
 ## [1.3.0] - 2026-12-24
 
 - Implemented RFC-001 (v2) Dual-Mode UX and 4-stage modular theme engine (`gateway/themes.py`, `GET /v1/themes`, `GET /v1/themes/{id}`).
