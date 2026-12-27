@@ -244,15 +244,46 @@ def coordinate_room_share(
             st, cons = call("POST", f"{knok_ep}/v1/approvals/{approval_request_id}/consume", {}, 4.0)
             if st >= 400:
                 return st, cons
+            cons_arts = cons.get("approved_artifacts")
+            if cons_arts is None:
+                cons_arts = cons.get("artifacts") or []
             proof = {
                 "request_id": cons["request_id"],
                 "decision": cons["decision"],
                 "approved_payload": cons.get("approved_payload") or "",
                 "approved_artifact_ids": cons.get("approved_artifact_ids") or [],
                 "approved_payload_digest": cons.get("approved_payload_digest") or cons.get("payload_digest"),
-                "artifacts": cons.get("approved_artifacts") or [],
+                "artifacts": list(cons_arts),
                 "expires_at": cons.get("expires_at"),
             }
+        # RFC-001 Phase 4 Fail-Closed Gate (I1/I3): reject non-approved decisions, missing SHA-256 digest, or unapproved artifacts
+        decision = str(proof.get("decision") or "").strip()
+        exp_digest = str(proof.get("approved_payload_digest") or proof.get("payload_digest") or "").strip()
+        if decision not in ("approved", "modified") or not exp_digest.startswith("sha256:") or len(exp_digest) != 71:
+            return 403, {
+                "type": "https://schemas.sysruna.com/errors/invalid_share_approval",
+                "title": "Forbidden",
+                "status": 403,
+                "detail": "Share approval proof is missing, denied, timed out, or lacks a valid JCS sha256 digest.",
+                "retryable": False,
+                "trace_id": eff_trace,
+            }
+        raw_arts = list(proof.get("artifacts") or [])
+        approved_ids_raw = proof.get("approved_artifact_ids")
+        if approved_ids_raw is not None:
+            allow_set = {str(x) for x in approved_ids_raw}
+            filtered_arts = [a for a in raw_arts if str((a or {}).get("artifact_id") or "") in allow_set]
+            if len(filtered_arts) != len(raw_arts):
+                return 403, {
+                    "type": "https://schemas.sysruna.com/errors/unapproved_artifact",
+                    "title": "Forbidden",
+                    "status": 403,
+                    "detail": "Unapproved artifact detected in share redemption payload.",
+                    "retryable": False,
+                    "trace_id": eff_trace,
+                }
+        else:
+            filtered_arts = raw_arts
         # Verify JCS digest and mint vestmd single-use receipt
         st_v, vres = call(
             "POST",
@@ -261,7 +292,7 @@ def coordinate_room_share(
                 "request_id": proof.get("request_id"),
                 "decision": proof.get("decision"),
                 "approved_payload": proof.get("approved_payload") or "",
-                "artifacts": proof.get("artifacts") or [],
+                "artifacts": filtered_arts,
                 "expected_digest": proof.get("approved_payload_digest") or proof.get("payload_digest"),
                 "approved_artifact_ids": proof.get("approved_artifact_ids"),
                 "expires_at": proof.get("expires_at"),
@@ -280,9 +311,20 @@ def coordinate_room_share(
             "request_id": proof.get("request_id"),
             "approved_payload": proof.get("approved_payload") or "",
             "approved_artifact_ids": approved_ids if approved_ids is not None else [],
-            "approved_artifacts": proof.get("artifacts") or [],
+            "approved_artifacts": filtered_arts,
             "vestmd_receipt": vres.get("receipt"),
             "vestmd_receipt_digest": vres.get("vestmd_receipt_digest"),
+            "trace_id": eff_trace,
+        }
+
+    # Invariant I1: fail closed on missing source or target room scope
+    if not src or not dst:
+        return 400, {
+            "type": "https://schemas.sysruna.com/errors/invalid_room_scope",
+            "title": "Bad Request",
+            "status": 400,
+            "detail": "source_room_id and target_room_id are required.",
+            "retryable": False,
             "trace_id": eff_trace,
         }
 
@@ -306,7 +348,9 @@ def coordinate_room_share(
     if st_e >= 400:
         return st_e, ev
 
-    if ev.get("allow"):
+    # Defense-in-depth Invariant I2: cross-room external or owner-absent targets can NEVER bypass knokup approval
+    i2_requires_approval = (src != dst) and (not owner_present or not is_private_only)
+    if ev.get("allow") and not i2_requires_approval:
         st_m, mem_res = call(
             "POST",
             f"{mem_ep}/v1/memories/recall-room",
