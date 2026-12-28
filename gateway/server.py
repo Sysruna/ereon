@@ -468,8 +468,11 @@ class EreOnHandler(BaseHTTPRequestHandler):
             self._send_json(200, get_ecosystem_capabilities(self.server.registry, __version__), req_id)
             return
         if method == "POST" and path == "/v1/onboarding/recommend":
-            body = self._read_json(req_id)
-            if body is None:
+            try:
+                raw_b = self._read_body()
+                body = json.loads(raw_b.decode("utf-8")) if raw_b else {}
+            except (UnicodeDecodeError, json.JSONDecodeError):
+                self._send_json(400, _problem(400, "invalid_json", "Bad Request", "Invalid JSON body", path, retryable=False, trace_id=req_id), req_id, problem=True)
                 return
             status, payload = recommend_ecosystem_onboarding(body, self.server.registry, req_id)
             self._send_json(status, payload, req_id, problem=(status >= 400))
