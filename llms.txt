@@ -27,3 +27,10 @@
 - POST /v1/friends/onboard (sigpass -> rolemd -> vestmd -> syncdok)
 - POST /v1/rooms/share (vestmd + knokup + memseal + brefin zero-leak coordination)
 - RFC-001 Phase 4: fail-closed `I1`/`I2`/`I3` share redemption guards + `tests/test_rfc001_redteam.py` (6 scenarios) + `DESIGN.md`.
+
+## Ecosystem Onboarding & Discovery (Stateless, Zero-DB)
+- `GET /.well-known/sysruna-service.json`: EreOn gateway manifest (`contracts_version: 0.2.2`, `mcp_protocol_version: 2026-07-28`)
+- `GET /llms.txt`: Machine-readable index served directly over HTTP
+- `GET /v1/onboarding/capabilities`: All 19 registered Sysruna MSA modules, protocol versions, and ToS Tiers `0/1/2`
+- `POST /v1/onboarding/recommend`: Capability declaration -> deterministic module recommendation (`403` RFC 9457 for Tier 0)
+- Schema: [`schemas/onboarding-recommend.schema.json`](./schemas/onboarding-recommend.schema.json) · Agent guide: [`AGENTS.md`](./AGENTS.md)

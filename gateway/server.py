@@ -19,6 +19,7 @@ from . import __version__
 from .loop import ReferenceLoopOrchestrator
 from .registry import ServiceRegistry
 from .onboarding import coordinate_room_share, onboard_friend
+from .agent_onboarding import get_ecosystem_capabilities, recommend_ecosystem_onboarding
 from .resilience import BulkheadFullError, CircuitBreakerRegistry, CircuitOpenError, IdempotencyCache
 from .task_state import TaskStateStore
 from .themes import ThemeRegistry
@@ -452,6 +453,26 @@ class EreOnHandler(BaseHTTPRequestHandler):
             return
         if method == "GET" and path == "/.well-known/sysruna-service.json":
             self._send_json(200, build_manifest(), req_id)
+            return
+        if method == "GET" and path == "/llms.txt":
+            llms_path = Path(__file__).resolve().parent.parent / "llms.txt"
+            data = llms_path.read_bytes() if llms_path.is_file() else b"# ereon\n"
+            self.send_response(200)
+            self.send_header("Content-Type", "text/plain; charset=utf-8")
+            self.send_header("Content-Length", str(len(data)))
+            self.send_header("Cache-Control", "public, max-age=300")
+            self.end_headers()
+            self.wfile.write(data)
+            return
+        if method == "GET" and path == "/v1/onboarding/capabilities":
+            self._send_json(200, get_ecosystem_capabilities(self.server.registry, __version__), req_id)
+            return
+        if method == "POST" and path == "/v1/onboarding/recommend":
+            body = self._read_json(req_id)
+            if body is None:
+                return
+            status, payload = recommend_ecosystem_onboarding(body, self.server.registry, req_id)
+            self._send_json(status, payload, req_id, problem=(status >= 400))
             return
         if method == "GET" and path == "/.well-known/oauth-protected-resource":
             proto = (self.headers.get("X-Forwarded-Proto") or "http").split(",", 1)[0].strip()

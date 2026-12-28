@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sysruna.org/schemas/ereon/onboarding-recommend.schema.json",
+  "title": "EreOn Ecosystem Onboarding Capability & Recommendation",
+  "$defs": {
+    "AuthMode": {
+      "type": "string",
+      "enum": ["byok-api", "oauth-mcp", "dpop", "ufq-id", "local-cli", "webhook", "browser-cookie", "session-scrape", "oauth-proxy"]
+    },
+    "CapabilityDeclaration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["supportsMcp", "supportsHttpOutbound", "canRunLocalCli", "authMode"],
+      "properties": {
+        "supportsMcp": { "type": "boolean" },
+        "supportsHttpOutbound": { "type": "boolean" },
+        "canRunLocalCli": { "type": "boolean" },
+        "authMode": { "$ref": "#/$defs/AuthMode" },
+        "capabilitiesNeeded": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  }
+}

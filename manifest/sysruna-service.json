@@ -1,0 +1,35 @@
+{
+  "name": "ereon",
+  "service_urn": "urn:x-sysruna:adapter:sysruna/ereon@1.3.0",
+  "version": "1.3.0",
+  "contracts_version": "0.2.2",
+  "mcp_protocol_version": "2026-07-28",
+  "status": "public",
+  "layer": "orchestration",
+  "repository": "https://github.com/Sysruna/ereon",
+  "homepage": "https://www.sysruna.com/ereon/",
+  "license": "Apache-2.0",
+  "summary": "Fault-isolated thin MSA orchestrator & dual-mode shell composing 19 standalone Sysruna AI agent services with Stage 4a gorigate Fail-Closed guard and ecosystem onboarding discovery.",
+  "interfaces": [
+    "http",
+    "mcp",
+    "sse"
+  ],
+  "healthPath": "/health",
+  "readyPath": "/ready",
+  "llmsPath": "/llms.txt",
+  "onboardingCapabilitiesPath": "/v1/onboarding/capabilities",
+  "onboardingRecommendPath": "/v1/onboarding/recommend",
+  "authModes": [
+    "bearer",
+    "dpop",
+    "ufq-id",
+    "oauth2.1"
+  ],
+  "mcpTools": [
+    "ereon_list_services",
+    "ereon_service_health",
+    "ereon_onboard_friend",
+    "ereon_share_room"
+  ]
+}
