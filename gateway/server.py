@@ -20,6 +20,7 @@ from .loop import ReferenceLoopOrchestrator
 from .registry import ServiceRegistry
 from .onboarding import coordinate_room_share, onboard_friend
 from .agent_onboarding import get_ecosystem_capabilities, recommend_ecosystem_onboarding
+from .steering_compiler import compile_steering_update
 from .resilience import BulkheadFullError, CircuitBreakerRegistry, CircuitOpenError, IdempotencyCache
 from .task_state import TaskStateStore
 from .themes import ThemeRegistry
@@ -466,6 +467,19 @@ class EreOnHandler(BaseHTTPRequestHandler):
             return
         if method == "GET" and path == "/v1/onboarding/capabilities":
             self._send_json(200, get_ecosystem_capabilities(self.server.registry, __version__), req_id)
+            return
+        if method == "POST" and path == "/v1/steering/compile":
+            try:
+                raw_b = self._read_body()
+                body = json.loads(raw_b.decode("utf-8")) if raw_b else {}
+                compiled = compile_steering_update(str(body.get("text") or body.get("directive") or ""))
+            except ValueError as exc:
+                self._send_json(400, _problem(400, "invalid_steering", "Bad Request", str(exc), path, req_id), req_id, problem=True)
+                return
+            except (UnicodeDecodeError, json.JSONDecodeError):
+                self._send_json(400, _problem(400, "invalid_json", "Bad Request", "Invalid JSON body", path, req_id), req_id, problem=True)
+                return
+            self._send_json(200, compiled, req_id)
             return
         if method == "POST" and path == "/v1/onboarding/recommend":
             try:

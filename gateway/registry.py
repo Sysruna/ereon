@@ -49,8 +49,10 @@ class ServiceRegistry:
         endpoints: Optional[Dict[str, str]] = None,
         health_overrides: Optional[Dict[str, str]] = None,
         probe_fn: Optional[ProbeFn] = None,
+        extra_registry_path: Optional[Path] = None,
     ):
         self.registry_path = registry_path
+        self.extra_registry_path = extra_registry_path
         self.endpoints = {k: v.rstrip("/") for k, v in (endpoints or {}).items() if v}
         self.health_overrides = dict(health_overrides or {})
         self.probe_fn = probe_fn or default_health_probe
@@ -60,6 +62,13 @@ class ServiceRegistry:
     def reload(self) -> None:
         raw = json.loads(self.registry_path.read_text(encoding="utf-8"))
         self._services = list(raw.get("services") or [])
+        if self.extra_registry_path and self.extra_registry_path.is_file():
+            extra = json.loads(self.extra_registry_path.read_text(encoding="utf-8"))
+            seen = {s.get("name") for s in self._services}
+            for svc in (extra.get("services") or []):
+                if svc.get("name") not in seen:
+                    self._services.append(svc)
+                    seen.add(svc.get("name"))
 
     def health_path_for(self, svc: Dict[str, Any]) -> str:
         name = str(svc.get("name") or "")
