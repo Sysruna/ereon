@@ -28,6 +28,7 @@ DEFAULT_SERVICE_TIMEOUTS: Dict[str, float] = {
     "fromfive": 4.0,
     "leowser": 10.0,
     "vroker": 3.0,
+    "gorigate": 2.0,
 }
 
 

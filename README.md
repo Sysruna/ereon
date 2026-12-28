@@ -129,7 +129,8 @@ See [`deploy/docker-compose.example.yml`](deploy/docker-compose.example.yml) for
 1. `memseal.recall` — clean bi-temporal context recall
 2. `toolskim.retrieve` — hybrid BM25 + multilingual vector + RRF (`k=60`) tool discovery (`>=80%` schema compression)
 3. `vestmd` `/access/v1/evaluation` — OpenID AuthZEN 1.0 evaluation with sender-constrained RFC 9449 Ed25519 `DPoP`
-4. `kaged` `/v1/exec` + `toolskim` 100-line context slice
+4a. `gorigate` `/v1/guardian/evaluate` — Fail-Closed Fast-Path (`<= 2ms`) OWASP ACS / MCP `2026-07-28` header gate
+4b. `kaged` `/v1/exec` + `toolskim` 100-line context slice
 5. `v0.2.2` `receipt.schema.json` RFC 8785 JCS verification
 6. `memseal.remember` — Pre-Memory PII Gate + `tool_receipt_id` provenance writeback
 
@@ -141,7 +142,7 @@ This repository is part of the modular, standalone-first **[Sysruna](https://git
 - **Identity & Secrets**: [`ufq-id`](https://github.com/Sysruna/ufq-id) · [`safedok`](https://github.com/Sysruna/safedok) · [`sigpass`](https://github.com/Sysruna/sigpass)
 - **Governance & Discovery**: [`rolemd`](https://github.com/Sysruna/rolemd) · [`vestmd`](https://github.com/Sysruna/vestmd) · [`agentapis`](https://github.com/Sysruna/agentapis) · [`toolskim`](https://github.com/Sysruna/toolskim)
 - **Memory & Routing**: [`memseal`](https://github.com/Sysruna/memseal) · [`wayve`](https://github.com/Sysruna/wayve) · [`fromfive`](https://github.com/Sysruna/fromfive)
-- **Execution, Browser, Voice & HITL**: [`kaged`](https://github.com/Sysruna/kaged) · [`leowser`](https://github.com/Sysruna/leowser) · [`clearsip`](https://github.com/Sysruna/clearsip) · [`knokup`](https://github.com/Sysruna/knokup)
+- **Execution, Security, Browser, Voice & HITL**: [`kaged`](https://github.com/Sysruna/kaged) · [`gorigate`](https://github.com/Sysruna/gorigate) · [`leowser`](https://github.com/Sysruna/leowser) · [`clearsip`](https://github.com/Sysruna/clearsip) · [`knokup`](https://github.com/Sysruna/knokup)
 - **Orchestration & Settlement**: [`ereon`](https://github.com/Sysruna/ereon) · [`syncdok`](https://github.com/Sysruna/syncdok) · [`relaypad`](https://github.com/Sysruna/relaypad) · [`vroker`](https://github.com/Sysruna/vroker)
 
 ## RFC-001 (v2) Dual-Mode UX & 4-Stage Themes (`v1.3.0`)

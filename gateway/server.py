@@ -53,6 +53,8 @@ FORWARD_REQ_HEADERS = (
     "X-Prompt-Cache-Key",
     "anthropic-beta",
     "traceparent",
+    "Mcp-Method",
+    "Mcp-Name",
 )
 
 
@@ -68,7 +70,7 @@ def build_manifest() -> Dict[str, Any]:
         "repository": "https://github.com/Sysruna/ereon",
         "homepage": "https://www.sysruna.com",
         "license": "Apache-2.0",
-        "summary": "Fault-isolated Agent-Native Control Plane BFF gateway, v0.2.2 reference loop orchestrator, and dual-mode workspace unifying 17 Sysruna microservices.",
+        "summary": "Fault-isolated Agent-Native Control Plane BFF gateway, v0.2.2 reference loop orchestrator, and dual-mode workspace unifying 19 Sysruna microservices.",
         "interfaces": ["http", "ag-ui-sse"],
         "uxModes": ["minimal-assistant", "classic-messenger", "retro-buddy"],
         "healthPath": "/health",
@@ -115,6 +117,7 @@ def load_endpoints_from_env() -> Dict[str, str]:
         "sigpass": os.environ.get("SIGPASS_URL", "").strip(),
         "clearsip": os.environ.get("CLEARSIP_URL", "").strip(),
         "brefin": os.environ.get("BREFIN_URL", "").strip(),
+        "gorigate": os.environ.get("GORIGATE_URL", "").strip(),
     }
     return {k: v for k, v in mapping.items() if v}
 

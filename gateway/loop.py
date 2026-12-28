@@ -445,6 +445,47 @@ class ReferenceLoopOrchestrator:
             steps.append(step_p)
             _emit("STEP_FINISHED", step_p)
 
+        # Stage 4a: gorigate Fast-Path Fail-Closed ACS guardian (optional unless configured or required)
+        gorigate_ep = self.registry.get_endpoint("gorigate")
+        if gorigate_ep:
+            _emit("STEP_STARTED", {"step": "gorigate.guardian"})
+            t0 = time.monotonic()
+            tool_name = str(selected_tool_urn.split("/")[-1].split("@")[0] if "/" in selected_tool_urn else "kaged.exec_echo")
+            try:
+                st_gg, gg_res = self._call_service_json(
+                    "gorigate",
+                    f"{gorigate_ep}/v1/guardian/evaluate",
+                    body={
+                        "toolName": tool_name,
+                        "method": "tools/call",
+                        "impact": str(request_body.get("toolImpact") or "consequential"),
+                        "actorUrn": f"urn:x-sysruna:agent:sysruna/ereon-loop@{__version__}",
+                        "targetUrn": selected_tool_urn,
+                        "traceId": trace_id,
+                    },
+                    headers={"Mcp-Method": "tools/call", "Mcp-Name": tool_name},
+                    trace_id=trace_id,
+                )
+            except (CircuitOpenError, BulkheadFullError, Exception) as exc:
+                raise PermissionError(f"gorigate_unavailable_fail_closed:{exc}") from exc
+            if st_gg != 200 or not bool((gg_res or {}).get("allow")):
+                raise PermissionError(f"gorigate_denied:{st_gg}:{(gg_res or {}).get('reason') or gg_res}")
+            step_gg = {
+                "step": "gorigate.guardian",
+                "status": "ok",
+                "httpStatus": st_gg,
+                "verdict": gg_res.get("verdict"),
+                "chainId": gg_res.get("chainId"),
+                "receiptId": (gg_res.get("receipt") or {}).get("receipt_id"),
+                "durationMs": round((time.monotonic() - t0) * 1000.0, 2),
+            }
+            steps.append(step_gg)
+            _emit("STEP_FINISHED", step_gg)
+        elif bool(request_body.get("requireGorigate")):
+            raise PermissionError("gorigate_required_but_unconfigured")
+        else:
+            steps.append({"step": "gorigate.guardian", "status": "skipped"})
+
         # Stage 4b: kaged isolated execution (FAIL-CLOSED execution boundary!)
         kaged_ep = self.registry.get_endpoint("kaged")
         if not kaged_ep:
