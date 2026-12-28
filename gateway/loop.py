@@ -484,7 +484,7 @@ class ReferenceLoopOrchestrator:
         elif bool(request_body.get("requireGorigate")):
             raise PermissionError("gorigate_required_but_unconfigured")
         else:
-            steps.append({"step": "gorigate.guardian", "status": "skipped"})
+            pass
 
         # Stage 4b: kaged isolated execution (FAIL-CLOSED execution boundary!)
         kaged_ep = self.registry.get_endpoint("kaged")

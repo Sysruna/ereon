@@ -398,7 +398,7 @@
       "name": "gorigate",
       "version": "0.2.2",
       "status": "public",
-      "layer": "security",
+      "layer": "governance",
       "repository": "https://github.com/Sysruna/gorigate",
       "license": "Apache-2.0",
       "summary": "Dual-plane, provenance-grounded runtime security & non-destructive forensic containment sidecar (195MB RSS budget, Fast-Path <=2ms, OWASP ACS Fail-Closed, CaMeL/Fuser Judge, CRIU checkpoint_only).",
