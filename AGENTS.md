@@ -5,7 +5,7 @@ Machine-readable guide for AI coding & orchestration agents working with `Sysrun
 ## Discovery Endpoints (Unauthenticated, Read-Only)
 - `GET /.well-known/sysruna-service.json` — Service manifest & contract versions (`0.2.2` base / `0.3.0` wire)
 - `GET /llms.txt` — Machine-readable index
-- `GET /v1/onboarding/capabilities` — All 19 registered MSA modules, protocols & ToS Tiers `0/1/2`
+- `GET /v1/onboarding/capabilities` — All 25 registered MSA modules, protocols & ToS Tiers `0/1/2`
 - `POST /v1/onboarding/recommend` — Capability declaration -> deterministic module recommendation (`403` RFC 9457 for Tier 0)
 
 ## Hard Rules

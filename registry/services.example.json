@@ -420,6 +420,159 @@
         "gorigate_judge_async",
         "gorigate_isolate_hold"
       ]
+    },
+    {
+      "name": "cellvane",
+      "version": "0.2.2",
+      "status": "public",
+      "layer": "execution",
+      "repository": "https://github.com/Sysruna/cellvane",
+      "license": "Apache-2.0",
+      "summary": "Grid-level spatiotemporal weather and telemetry indexing engine (standalone and EreOn MSA compatible).",
+      "interfaces": [
+        "http",
+        "mcp"
+      ],
+      "healthPath": "/health",
+      "readyPath": "/ready",
+      "mcpEndpoint": "/mcp",
+      "authModes": [
+        "bearer",
+        "none"
+      ],
+      "mcpTools": [
+        "weather_forecast",
+        "geo_geocode",
+        "geo_route",
+        "location_audit_logs"
+      ]
+    },
+    {
+      "name": "siftdex",
+      "version": "0.2.2",
+      "status": "public",
+      "layer": "discovery",
+      "repository": "https://github.com/Sysruna/siftdex",
+      "license": "Apache-2.0",
+      "summary": "Structured web crawl extraction and clean markdown indexing service (standalone and EreOn MSA compatible).",
+      "interfaces": [
+        "http",
+        "mcp"
+      ],
+      "healthPath": "/health",
+      "readyPath": "/ready",
+      "mcpEndpoint": "/mcp",
+      "authModes": [
+        "bearer",
+        "none"
+      ],
+      "mcpTools": [
+        "siftdex_extract",
+        "siftdex_index",
+        "siftdex_search"
+      ]
+    },
+    {
+      "name": "spanproof",
+      "version": "0.2.2",
+      "status": "public",
+      "layer": "governance",
+      "repository": "https://github.com/Sysruna/spanproof",
+      "license": "Apache-2.0",
+      "summary": "Agent trace evaluation, citation proof, and regression grading engine (standalone and EreOn MSA compatible).",
+      "interfaces": [
+        "http",
+        "mcp"
+      ],
+      "healthPath": "/health",
+      "readyPath": "/ready",
+      "mcpEndpoint": "/mcp",
+      "authModes": [
+        "bearer",
+        "none"
+      ],
+      "mcpTools": [
+        "spanproof_ingest",
+        "spanproof_audit_trajectory",
+        "spanproof_gate_passk"
+      ]
+    },
+    {
+      "name": "mimeroom",
+      "version": "0.2.2",
+      "status": "public",
+      "layer": "execution",
+      "repository": "https://github.com/Sysruna/mimeroom",
+      "license": "Apache-2.0",
+      "summary": "Lightweight avatar stage, viseme timeline, and session cue coordinator (standalone and EreOn MSA compatible).",
+      "interfaces": [
+        "http",
+        "mcp"
+      ],
+      "healthPath": "/health",
+      "readyPath": "/ready",
+      "mcpEndpoint": "/mcp",
+      "authModes": [
+        "bearer",
+        "none"
+      ],
+      "mcpTools": [
+        "mimeroom_list_packs",
+        "mimeroom_visemes",
+        "mimeroom_update_presence"
+      ]
+    },
+    {
+      "name": "podtap",
+      "version": "0.2.2",
+      "status": "public",
+      "layer": "execution",
+      "repository": "https://github.com/Sysruna/podtap",
+      "license": "Apache-2.0",
+      "summary": "App runtime intent gateway and stateless commerce action scaffold (standalone and EreOn MSA compatible).",
+      "interfaces": [
+        "http",
+        "mcp"
+      ],
+      "healthPath": "/health",
+      "readyPath": "/ready",
+      "mcpEndpoint": "/mcp",
+      "authModes": [
+        "bearer",
+        "none"
+      ],
+      "mcpTools": [
+        "podtap_validate_miniapp",
+        "podtap_register_miniapp",
+        "podtap_checkout_intent"
+      ]
+    },
+    {
+      "name": "keyhelm",
+      "version": "0.2.2",
+      "status": "public",
+      "layer": "execution",
+      "repository": "https://github.com/Sysruna/keyhelm",
+      "license": "Apache-2.0",
+      "summary": "Zero-dependency KVM/VNC session broker with fenced leases, human takeover, and MCP routing.",
+      "interfaces": [
+        "http",
+        "mcp"
+      ],
+      "healthPath": "/health",
+      "readyPath": "/ready",
+      "mcpEndpoint": "/api/mcp",
+      "authModes": [
+        "bearer",
+        "none"
+      ],
+      "mcpTools": [
+        "keyhelm_list_nodes",
+        "keyhelm_acquire_lease",
+        "keyhelm_release_lease",
+        "keyhelm_send_input",
+        "keyhelm_human_takeover"
+      ]
     }
   ]
 }

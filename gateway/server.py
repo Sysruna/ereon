@@ -72,7 +72,7 @@ def build_manifest() -> Dict[str, Any]:
         "repository": "https://github.com/Sysruna/ereon",
         "homepage": "https://www.sysruna.com",
         "license": "Apache-2.0",
-        "summary": "Fault-isolated Agent-Native Control Plane BFF gateway, v0.2.2 reference loop orchestrator, and dual-mode workspace unifying 19 Sysruna microservices.",
+        "summary": "Fault-isolated Agent-Native Control Plane BFF gateway, v0.2.2 reference loop orchestrator, and dual-mode workspace unifying 25 Sysruna microservices.",
         "interfaces": ["http", "ag-ui-sse"],
         "uxModes": ["minimal-assistant", "classic-messenger", "retro-buddy"],
         "healthPath": "/health",
@@ -120,6 +120,12 @@ def load_endpoints_from_env() -> Dict[str, str]:
         "clearsip": os.environ.get("CLEARSIP_URL", "").strip(),
         "brefin": os.environ.get("BREFIN_URL", "").strip(),
         "gorigate": os.environ.get("GORIGATE_URL", "").strip(),
+        "cellvane": os.environ.get("CELLVANE_URL", "").strip(),
+        "siftdex": os.environ.get("SIFTDEX_URL", "").strip(),
+        "spanproof": os.environ.get("SPANPROOF_URL", "").strip(),
+        "mimeroom": os.environ.get("MIMEROOM_URL", "").strip(),
+        "podtap": os.environ.get("PODTAP_URL", "").strip(),
+        "keyhelm": os.environ.get("KEYHELM_URL", "").strip(),
     }
     return {k: v for k, v in mapping.items() if v}
 

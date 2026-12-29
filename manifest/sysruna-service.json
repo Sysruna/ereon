@@ -9,7 +9,7 @@
   "repository": "https://github.com/Sysruna/ereon",
   "homepage": "https://www.sysruna.com/ereon/",
   "license": "Apache-2.0",
-  "summary": "Fault-isolated thin MSA orchestrator & dual-mode shell composing 19 standalone Sysruna AI agent services with Stage 4a gorigate Fail-Closed guard and ecosystem onboarding discovery.",
+  "summary": "Fault-isolated thin MSA orchestrator & dual-mode shell composing 25 standalone Sysruna AI agent services with Stage 4a gorigate Fail-Closed guard and ecosystem onboarding discovery.",
   "interfaces": [
     "http",
     "mcp",

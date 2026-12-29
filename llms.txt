@@ -7,7 +7,7 @@
 - **Thin shell**: Service registry, BFF gateway contract, event fan-out, and dual-mode UI only — zero duplicated domain logic
 - **Service standard**: `/.well-known/sysruna-service.json`, `X-UFQ-ID`/`X-UFQ-Session`/`X-Request-Id`/`X-AI-Generated`, `RFC 9457` errors, HTTP + MCP dual interface (`redactPreview: true` default)
 - **Public Sysruna services**: `ufq-id`, `safedok`, `rolemd`, `vestmd`, `agentapis`, `syncdok`, `fromfive`, `leowser`, `vroker`
-- **All 19 public modules wired**: `ufq-id`, `safedok`, `rolemd`, `vestmd`, `agentapis`, `syncdok`, `fromfive`, `leowser`, `vroker`, `wayve`, `kaged`, `knokup`, `relaypad`, `toolskim`, `memseal`, `sigpass`, `clearsip`, `brefin`, `gorigate`
+- **All 25 public modules wired**: `ufq-id`, `safedok`, `rolemd`, `vestmd`, `agentapis`, `syncdok`, `fromfive`, `leowser`, `vroker`, `wayve`, `kaged`, `knokup`, `relaypad`, `toolskim`, `memseal`, `sigpass`, `clearsip`, `brefin`, `gorigate`, `cellvane`, `siftdex`, `spanproof`, `mimeroom`, `podtap`, `keyhelm`
 
 ## Quickstart
 
@@ -31,6 +31,6 @@
 ## Ecosystem Onboarding & Discovery (Stateless, Zero-DB)
 - `GET /.well-known/sysruna-service.json`: EreOn gateway manifest (`contracts_version: 0.2.2`, `mcp_protocol_version: 2026-07-28`)
 - `GET /llms.txt`: Machine-readable index served directly over HTTP
-- `GET /v1/onboarding/capabilities`: All 19 registered Sysruna MSA modules, protocol versions, and ToS Tiers `0/1/2`
+- `GET /v1/onboarding/capabilities`: All 25 registered Sysruna MSA modules, protocol versions, and ToS Tiers `0/1/2`
 - `POST /v1/onboarding/recommend`: Capability declaration -> deterministic module recommendation (`403` RFC 9457 for Tier 0)
 - Schema: [`schemas/onboarding-recommend.schema.json`](./schemas/onboarding-recommend.schema.json) · Agent guide: [`AGENTS.md`](./AGENTS.md)

@@ -58,6 +58,12 @@ CAPABILITY_MAP: dict[str, list[str]] = {
     "qa-relay": ["relaypad"],
     "escrow": ["vroker"],
     "rhythm": ["fromfive"],
+    "weather-geo": ["cellvane"],
+    "crawl-index": ["siftdex"],
+    "trace-eval": ["spanproof"],
+    "avatar-stage": ["mimeroom"],
+    "app-intent": ["podtap"],
+    "kvm-console": ["keyhelm"],
 }
 
 

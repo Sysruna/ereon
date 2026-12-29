@@ -29,6 +29,12 @@ DEFAULT_SERVICE_TIMEOUTS: Dict[str, float] = {
     "leowser": 10.0,
     "vroker": 3.0,
     "gorigate": 2.0,
+    "cellvane": 2.5,
+    "siftdex": 2.5,
+    "spanproof": 2.5,
+    "mimeroom": 2.5,
+    "podtap": 2.5,
+    "keyhelm": 2.5,
 }
 
 

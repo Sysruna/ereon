@@ -11,23 +11,18 @@ from gateway.steering_compiler import compile_steering_update  # noqa: E402
 
 
 class LabsMsaOverlayTests(unittest.TestCase):
-    def test_labs_registry_manifests_valid(self) -> None:
+    def test_labs_overlay_empty_after_promotion(self) -> None:
         raw = json.loads((ROOT / "registry" / "services.labs.example.json").read_text(encoding="utf-8"))
-        self.assertEqual(len(raw["services"]), 5)
-        for svc in raw["services"]:
-            self.assertEqual(vc.validate_manifest(svc), [], f"invalid: {svc['name']}")
+        self.assertEqual(raw["services"], [])
 
-    def test_overlay_merges_19_plus_5_equals_24(self) -> None:
+    def test_promoted_six_services_in_public_registry_25(self) -> None:
         base_reg = ServiceRegistry(ROOT / "registry" / "services.example.json")
-        self.assertEqual(len(base_reg.list_services()), 19)
-        merged = ServiceRegistry(
-            ROOT / "registry" / "services.example.json",
-            extra_registry_path=ROOT / "registry" / "services.labs.example.json",
-        )
-        names = [s["name"] for s in merged.list_services()]
-        self.assertEqual(len(names), 24)
-        for lab in ("geometeo", "crawldex", "evaltrace", "vrmstage", "applot"):
-            self.assertIn(lab, names)
+        names = [s["name"] for s in base_reg.list_services()]
+        self.assertEqual(len(names), 25)
+        for svc_name in ("cellvane", "siftdex", "spanproof", "mimeroom", "podtap", "keyhelm"):
+            self.assertIn(svc_name, names)
+        for svc in base_reg.list_services():
+            self.assertEqual(vc.validate_manifest(svc), [], f"invalid: {svc['name']}")
 
     def test_steering_compiler(self) -> None:
         res = compile_steering_update("Please inspect only (read-only) before continuing")
