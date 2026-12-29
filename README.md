@@ -69,8 +69,20 @@ flowchart TB
 | [`kaged`](https://github.com/Sysruna/kaged) | Execution | Fail-closed isolated command/code runner with `argv` guards, resource/fork limits, and redacted receipts | Public (`Apache-2.0`) |
 | [`knokup`](https://github.com/Sysruna/knokup) | HITL | Multi-channel 1-Tap approval and AES-256-GCM zero-trace one-shot 2FA/OTP/CAPTCHA broker | Public (`Apache-2.0`) |
 | [`relaypad`](https://github.com/Sysruna/relaypad) | Collaboration | Multi-agent relay QA board with cross-family team rotations, 10m timeout handoffs, milestones, and docs tree | Public (`Apache-2.0`) |
+| [`toolskim`](https://github.com/Sysruna/toolskim) | Tool Discovery | Hybrid BM25 + multilingual vector + RRF (`k=60`) Tool RAG (`>=80%` schema compression) | Public (`Apache-2.0`) |
+| [`memseal`](https://github.com/Sysruna/memseal) | Memory | Scoped long-term memory store with JCS-bound share approvals and TTL governance | Public (`Apache-2.0`) |
+| [`sigpass`](https://github.com/Sysruna/sigpass) | Identity | Poppy `1.0` pairwise unlinkable session (`pp_*`), A2A `v1.0.1` JWS identities | Public (`Apache-2.0`) |
+| [`clearsip`](https://github.com/Sysruna/clearsip) | Voice Execution | Self-hosted voice & SIP control bridge with anti-spoofing guards | Public (`Apache-2.0`) |
+| [`brefin`](https://github.com/Sysruna/brefin) | Alerts | Unified one-way notification & alert deduplication hub (SMTP/Telegram/Web Push/Webhook) | Public (`Apache-2.0`) |
+| [`gorigate`](https://github.com/Sysruna/gorigate) | Runtime Security | Dual-plane provenance-grounded runtime security & forensic hold sidecar (`195MB` budget, Fast-Path `<=2ms`) | Public (`Apache-2.0`) |
+| [`cellvane`](https://github.com/Sysruna/cellvane) | Execution | Grid-level spatiotemporal weather and telemetry indexing engine | Public (`Apache-2.0`) |
+| [`siftdex`](https://github.com/Sysruna/siftdex) | Discovery | Structured web crawl extraction and clean markdown indexing service | Public (`Apache-2.0`) |
+| [`spanproof`](https://github.com/Sysruna/spanproof) | Governance | Agent trace evaluation, citation proof, and regression grading engine | Public (`Apache-2.0`) |
+| [`mimeroom`](https://github.com/Sysruna/mimeroom) | Execution | Lightweight avatar stage, viseme timeline, and session cue coordinator | Public (`Apache-2.0`) |
+| [`podtap`](https://github.com/Sysruna/podtap) | Execution | App runtime intent gateway and stateless commerce action scaffold | Public (`Apache-2.0`) |
+| [`keyhelm`](https://github.com/Sysruna/keyhelm) | Execution | Zero-dependency KVM/VNC session broker with fenced leases, human takeover, and MCP routing | Public (`Apache-2.0`) |
 
-All 13 standalone `Sysruna` microservices are now published publicly under `Apache-2.0` and wired into [`registry/services.example.json`](registry/services.example.json).
+All 25 downstream standalone `Sysruna` microservices (26 total including `ereon`) are published publicly under `Apache-2.0` and wired into [`registry/services.example.json`](registry/services.example.json).
 
 ## Standardized Service Contract
 
@@ -140,10 +152,10 @@ See [`deploy/docker-compose.example.yml`](deploy/docker-compose.example.yml) for
 This repository is part of the modular, standalone-first **[Sysruna](https://github.com/Sysruna)** ecosystem (`Apache-2.0`, byte-pinned `v0.2.2` Draft 2020-12 JSON Schema contracts, stateless MCP `2026-07-28`):
 
 - **Identity & Secrets**: [`ufq-id`](https://github.com/Sysruna/ufq-id) · [`safedok`](https://github.com/Sysruna/safedok) · [`sigpass`](https://github.com/Sysruna/sigpass)
-- **Governance & Discovery**: [`rolemd`](https://github.com/Sysruna/rolemd) · [`vestmd`](https://github.com/Sysruna/vestmd) · [`agentapis`](https://github.com/Sysruna/agentapis) · [`toolskim`](https://github.com/Sysruna/toolskim)
+- **Governance & Discovery**: [`rolemd`](https://github.com/Sysruna/rolemd) · [`vestmd`](https://github.com/Sysruna/vestmd) · [`agentapis`](https://github.com/Sysruna/agentapis) · [`toolskim`](https://github.com/Sysruna/toolskim) · [`spanproof`](https://github.com/Sysruna/spanproof)
 - **Memory & Routing**: [`memseal`](https://github.com/Sysruna/memseal) · [`wayve`](https://github.com/Sysruna/wayve) · [`fromfive`](https://github.com/Sysruna/fromfive)
-- **Execution, Security, Browser, Voice & HITL**: [`kaged`](https://github.com/Sysruna/kaged) · [`gorigate`](https://github.com/Sysruna/gorigate) · [`leowser`](https://github.com/Sysruna/leowser) · [`clearsip`](https://github.com/Sysruna/clearsip) · [`knokup`](https://github.com/Sysruna/knokup)
-- **Orchestration & Settlement**: [`ereon`](https://github.com/Sysruna/ereon) · [`syncdok`](https://github.com/Sysruna/syncdok) · [`relaypad`](https://github.com/Sysruna/relaypad) · [`vroker`](https://github.com/Sysruna/vroker)
+- **Execution, Security, Browser, Voice & HITL**: [`kaged`](https://github.com/Sysruna/kaged) · [`gorigate`](https://github.com/Sysruna/gorigate) · [`leowser`](https://github.com/Sysruna/leowser) · [`clearsip`](https://github.com/Sysruna/clearsip) · [`knokup`](https://github.com/Sysruna/knokup) · [`brefin`](https://github.com/Sysruna/brefin) · [`cellvane`](https://github.com/Sysruna/cellvane) · [`siftdex`](https://github.com/Sysruna/siftdex) · [`keyhelm`](https://github.com/Sysruna/keyhelm)
+- **Orchestration & Settlement**: [`ereon`](https://github.com/Sysruna/ereon) · [`syncdok`](https://github.com/Sysruna/syncdok) · [`relaypad`](https://github.com/Sysruna/relaypad) · [`vroker`](https://github.com/Sysruna/vroker) · [`mimeroom`](https://github.com/Sysruna/mimeroom) · [`podtap`](https://github.com/Sysruna/podtap)
 
 ## RFC-001 (v2) Dual-Mode UX & 4-Stage Themes (`v1.3.0`)
 

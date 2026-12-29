@@ -561,17 +561,22 @@
       ],
       "healthPath": "/health",
       "readyPath": "/ready",
-      "mcpEndpoint": "/api/mcp",
+      "mcpEndpoint": "/mcp",
       "authModes": [
         "bearer",
         "none"
       ],
       "mcpTools": [
-        "keyhelm_list_nodes",
-        "keyhelm_acquire_lease",
-        "keyhelm_release_lease",
-        "keyhelm_send_input",
-        "keyhelm_human_takeover"
+        "remote_connect",
+        "remote_disconnect",
+        "remote_capture",
+        "remote_move",
+        "remote_click",
+        "remote_type",
+        "remote_key",
+        "panic_release_all",
+        "power_action",
+        "mount_virtual_media"
       ]
     }
   ]
