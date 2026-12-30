@@ -12,7 +12,7 @@ class AgentOnboardingTests(unittest.TestCase):
         caps = get_ecosystem_capabilities(self.reg, "1.3.0")
         self.assertEqual(caps["service"], "ereon")
         self.assertEqual(caps["contracts_version"], "0.2.2")
-        self.assertEqual(len(caps["services"]), 28)
+        self.assertEqual(len(caps["services"]), 29)
         self.assertIn("gorigate", [s["name"] for s in caps["services"]])
 
     def test_execution_includes_governance_triad(self) -> None:

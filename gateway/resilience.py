@@ -38,6 +38,7 @@ DEFAULT_SERVICE_TIMEOUTS: Dict[str, float] = {
     "seednow": 3.0,
     "askbay": 5.0,
     "folkdex": 2.5,
+    "tiltmo": 2.5,
 }
 
 

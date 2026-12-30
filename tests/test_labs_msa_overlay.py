@@ -15,10 +15,10 @@ class LabsMsaOverlayTests(unittest.TestCase):
         raw = json.loads((ROOT / "registry" / "services.labs.example.json").read_text(encoding="utf-8"))
         self.assertEqual(raw["services"], [])
 
-    def test_promoted_services_in_public_registry_28(self) -> None:
+    def test_promoted_services_in_public_registry_29(self) -> None:
         base_reg = ServiceRegistry(ROOT / "registry" / "services.example.json")
         names = [s["name"] for s in base_reg.list_services()]
-        self.assertEqual(len(names), 28)
+        self.assertEqual(len(names), 29)
         for svc_name in ("cellvane", "siftdex", "spanproof", "mimeroom", "podtap", "keyhelm", "seednow", "askbay", "folkdex"):
             self.assertIn(svc_name, names)
         for svc in base_reg.list_services():

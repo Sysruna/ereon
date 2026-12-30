@@ -650,6 +650,22 @@
         "folkdex_import_vcard",
         "folkdex_erase_person"
       ]
+    },
+    {
+      "name": "tiltmo",
+      "version": "0.1.0",
+      "status": "public",
+      "layer": "docking",
+      "repository": "https://github.com/Sysruna/tiltmo",
+      "license": "Apache-2.0",
+      "summary": "Head-coupled Kooima off-axis 3D spatial viewport & transparent display runtime with RAM-only eye-pose privacy and KR legal guardrails.",
+      "interfaces": [
+        "http"
+      ],
+      "healthPath": "/health",
+      "authModes": [
+        "none"
+      ]
     }
   ]
 }
