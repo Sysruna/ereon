@@ -18,7 +18,27 @@ services:
       SAFEDOK_UFQ_VERIFY_URL: ${SAFEDOK_UFQ_VERIFY_URL:-}
       SAFEDOK_WEBHOOK_URL: ${SAFEDOK_WEBHOOK_URL:-}
       SAFEDOK_WEBHOOK_SECRET: ${SAFEDOK_WEBHOOK_SECRET:-}
+      folkdex:
+    profiles: ["full"]
+    image: ghcr.io/sysruna/folkdex:latest
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8807:8807"
+    environment:
+      FOLKDEX_HOST: 0.0.0.0
+      FOLKDEX_PORT: 8807
+      FOLKDEX_DB_PATH: /data/folkdex.sqlite3
     volumes:
+      - folkdex_data:/data
+    read_only: true
+    tmpfs:
+      - /tmp:size=32m,noexec,nosuid
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+volumes:
       - safedok_data:/data
     read_only: true
     security_opt:
@@ -43,7 +63,27 @@ services:
       - "127.0.0.1:18080:8000"
     environment:
       DATA_DIR: /data
+      folkdex:
+    profiles: ["full"]
+    image: ghcr.io/sysruna/folkdex:latest
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8807:8807"
+    environment:
+      FOLKDEX_HOST: 0.0.0.0
+      FOLKDEX_PORT: 8807
+      FOLKDEX_DB_PATH: /data/folkdex.sqlite3
     volumes:
+      - folkdex_data:/data
+    read_only: true
+    tmpfs:
+      - /tmp:size=32m,noexec,nosuid
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+volumes:
       - leowser_data:/data
     security_opt:
       - no-new-privileges:true
@@ -100,6 +140,27 @@ services:
     cap_drop:
       - ALL
 
+  folkdex:
+    profiles: ["full"]
+    image: ghcr.io/sysruna/folkdex:latest
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8807:8807"
+    environment:
+      FOLKDEX_HOST: 0.0.0.0
+      FOLKDEX_PORT: 8807
+      FOLKDEX_DB_PATH: /data/folkdex.sqlite3
+    volumes:
+      - folkdex_data:/data
+    read_only: true
+    tmpfs:
+      - /tmp:size=32m,noexec,nosuid
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
 volumes:
   safedok_data:
   leowser_data:
+  folkdex_data:

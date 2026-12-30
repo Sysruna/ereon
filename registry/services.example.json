@@ -578,6 +578,78 @@
         "power_action",
         "mount_virtual_media"
       ]
+    },
+    {
+      "name": "seednow",
+      "version": "0.1.0",
+      "status": "public",
+      "layer": "discovery",
+      "repository": "https://github.com/Sysruna/seednow",
+      "license": "Apache-2.0",
+      "summary": "Clean-room startup grants, cloud credits, accelerators, and visas aggregator with Active-Only pruning and SQLite FTS5 MCP.",
+      "interfaces": [
+        "http",
+        "mcp"
+      ],
+      "healthPath": "/health",
+      "readyPath": "/ready",
+      "mcpEndpoint": "/mcp",
+      "authModes": [
+        "none"
+      ],
+      "mcpTools": [
+        "seednow_search_programs",
+        "seednow_get_program",
+        "seednow_list_upcoming",
+        "seednow_check_visa",
+        "seednow_list_agencies"
+      ]
+    },
+    {
+      "name": "askbay",
+      "version": "0.1.0",
+      "status": "public",
+      "layer": "docking",
+      "repository": "https://github.com/Sysruna/askbay",
+      "license": "Apache-2.0",
+      "summary": "Zero-DB multi-repo GitHub issue intake portal on Cloudflare Workers with Turnstile, PKCS#8 App JWT, and Standard Webhooks 1.0.",
+      "interfaces": [
+        "http"
+      ],
+      "healthPath": "/api/health",
+      "authModes": [
+        "none"
+      ]
+    },
+    {
+      "name": "folkdex",
+      "version": "0.1.0",
+      "status": "public",
+      "layer": "memory",
+      "repository": "https://github.com/Sysruna/folkdex",
+      "license": "Apache-2.0",
+      "summary": "Local-first personal identity, Korean Civil Act kinship graph, KASI lunar calendar (1900-2050), and least-privilege CRM MCP engine.",
+      "interfaces": [
+        "http",
+        "mcp"
+      ],
+      "healthPath": "/health",
+      "readyPath": "/ready",
+      "mcpEndpoint": "/mcp",
+      "authModes": [
+        "bearer",
+        "none"
+      ],
+      "mcpTools": [
+        "folkdex_get_self_card",
+        "folkdex_resolve_kinship",
+        "folkdex_upcoming_anniversaries",
+        "folkdex_search_contacts",
+        "folkdex_log_interaction",
+        "folkdex_upsert_person",
+        "folkdex_import_vcard",
+        "folkdex_erase_person"
+      ]
     }
   ]
 }

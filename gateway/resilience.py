@@ -35,6 +35,9 @@ DEFAULT_SERVICE_TIMEOUTS: Dict[str, float] = {
     "mimeroom": 2.5,
     "podtap": 2.5,
     "keyhelm": 2.5,
+    "seednow": 3.0,
+    "askbay": 5.0,
+    "folkdex": 2.5,
 }
 
 
