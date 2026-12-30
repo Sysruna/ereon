@@ -109,7 +109,7 @@ def main() -> int:
             continue
         txt = p.read_text(encoding="utf-8", errors="ignore")
         rel = p.relative_to(ROOT)
-        if HANGUL_RE.search(txt):
+        if not p.name.endswith(".ko.md") and HANGUL_RE.search(txt):
             errors.append(f"{rel}: contains Hangul characters (primary docs must stay English)")
         m = LEAK_RE.search(txt)
         if m:

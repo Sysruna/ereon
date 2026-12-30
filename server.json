@@ -1,0 +1,19 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.sysruna/ereon",
+  "title": "Sysruna ereon",
+  "description": "Fault-isolated thin MSA orchestrator & dual-mode shell composing 25 standalone Sysruna AI agent...",
+  "version": "1.3.0",
+  "websiteUrl": "https://www.sysruna.com/oss/ereon",
+  "repository": {
+    "url": "https://github.com/Sysruna/ereon",
+    "source": "github",
+    "id": "1497207948"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "http://127.0.0.1:8085/mcp"
+    }
+  ]
+}

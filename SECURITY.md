@@ -1,5 +1,7 @@
 # Security Policy — `EreOn`
 
+[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/Sysruna/ereon/badge)](https://securityscorecards.dev/viewer/?uri=github.com/Sysruna/ereon)
+
 ## Reporting a vulnerability
 
 Open a **private security advisory** on GitHub (Security → Advisories → Report a vulnerability).
